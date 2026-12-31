@@ -3,12 +3,12 @@ import type { DatabaseSync } from 'node:sqlite';
 export interface NewAnnouncement {
   title: string;
   text: string;
+  expiresAt: string | null;
 }
 
 export interface Announcement extends NewAnnouncement {
   id: number;
   publishedAt: string;
-  expiresAt: string | null;
 }
 
 /** The title and the text are read as bytes, because node:sqlite can cut a text short at a U+0000 in it. */
@@ -24,14 +24,17 @@ function toAnnouncement(row: Record<string, unknown>): Announcement {
   };
 }
 
-export function publishAnnouncement(db: DatabaseSync, { title, text }: NewAnnouncement, publishedAt: Date): Announcement {
+export function publishAnnouncement(db: DatabaseSync, { title, text, expiresAt }: NewAnnouncement, publishedAt: Date): Announcement {
   const row = db
-    .prepare(`INSERT INTO announcements (title, text, published_at) VALUES (?, ?, ?) RETURNING ${COLUMNS}`)
-    .get(title, text, publishedAt.toISOString());
+    .prepare(`INSERT INTO announcements (title, text, published_at, expires_at) VALUES (?, ?, ?, ?) RETURNING ${COLUMNS}`)
+    .get(title, text, publishedAt.toISOString(), expiresAt);
   return toAnnouncement(row!);
 }
 
-/** The newest first; of two published at the same moment, the one with the higher id. */
-export function listAnnouncements(db: DatabaseSync): Announcement[] {
-  return db.prepare(`SELECT ${COLUMNS} FROM announcements ORDER BY published_at DESC, id DESC`).all().map(toAnnouncement);
+/** Those that have not expired at `at`, the newest first; of two published at the same moment, the one with the higher id. */
+export function listAnnouncements(db: DatabaseSync, at: Date): Announcement[] {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM announcements WHERE expires_at IS NULL OR expires_at > ? ORDER BY published_at DESC, id DESC`)
+    .all(at.toISOString())
+    .map(toAnnouncement);
 }

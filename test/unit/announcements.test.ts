@@ -31,3 +31,19 @@ test('the newest is first also when the clock went back', async (t) => {
   const earlier = await publish('Earlier');
   assert.deepEqual(assertStatus(await app.send('GET', '/announcements'), 200), { announcements: [later, earlier] });
 });
+
+test('an end is kept to the millisecond, and compared as kept', async (t) => {
+  const app = await startApp({ now: clockAt('2027-01-04T07:00:00.000Z').now });
+  t.after(() => app.stop());
+  const publish = (expiresAt: string) => app.send('POST', '/announcements', { title: 'Lift', text: 'Text', expiresAt });
+  assertError(await publish('2027-01-04T07:00:00.0009Z'), 400);
+  assert.equal(assertStatus(await publish('2027-01-04T07:00:00.0019Z'), 201).expiresAt, '2027-01-04T07:00:00.001Z');
+});
+
+test('an end whose UTC year has no four digits is refused', async (t) => {
+  const app = await startApp();
+  t.after(() => app.stop());
+  const publish = (expiresAt: string) => app.send('POST', '/announcements', { title: 'Lift', text: 'Text', expiresAt });
+  assertError(await publish('9999-12-31T23:00:00-05:00'), 400);
+  assertStatus(await publish('9999-12-31T23:59:59.999Z'), 201);
+});
