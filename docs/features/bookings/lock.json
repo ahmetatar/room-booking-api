@@ -1,19 +1,19 @@
 {
   "feature": "bookings",
-  "lockedAt": "2026-12-31T14:16:02.973Z",
+  "lockedAt": "2026-12-31T14:51:46.501Z",
   "files": {
-    "docs/features/bookings/spec.md": "7aaca948baf4f19bcc662dc65cf738f44041a67543b405bd81374afb886a72d9",
+    "docs/features/bookings/spec.md": "6603a1dab4c2e7be7b7e70a7ab1ae6b1f6b4e53d1b9dbeea1a00f3aa073fb2e7",
     "test/acceptance/bookings/book.test.ts": "7421df040c516f4c2bbe493bee316476e733e623a751cafd55b24690fd62544e",
     "test/acceptance/bookings/signed-in.test.ts": "ed13d4c78c45a9bbe559a54a2ccf23541c0a7e74b3b3a5e51817e090610cd444",
-    "test/acceptance/bookings/opening-hours.test.ts": "4bb00430f6ec87c8e24525183a0f87c86b93fe2429072a595cf6bde2cba5c204",
-    "test/acceptance/bookings/wrong-booking.test.ts": "770c57481edfd9cdfe25fa63e37a94e1f072b3a358786d15ac4cf557ee5d6ef9",
+    "test/acceptance/bookings/opening-hours.test.ts": "3131baaed7752adb293ed72d2d48eaf9045bfd07a574335b60946f02041c9615",
+    "test/acceptance/bookings/wrong-booking.test.ts": "6decf1f92cccdf3a084d0f832a57fd1a494731013f1bd48fb6fe5715a8f6dfcd",
     "test/acceptance/bookings/own-bookings.test.ts": "e808014c83d4be311cd4bd6e8418ce281f6de791bd64181bbc2b4b2c410289ad",
     "test/acceptance/bookings/time-taken.test.ts": "973f418da02e5a7117d722c70b6bc301b2bb3be1ee53f32a1dfbbd25f9e9c237",
     "test/acceptance/bookings/never-overlap.test.ts": "0604a7e603d2004c5f72b9c3de3b9eab78908f122470e046c6b06a39b0f84bb7",
     "test/acceptance/bookings/at-once.test.ts": "c0097f73c4bd085f13b6fb6a7835d69fb79736e874983ae5b60719f2f374d7e5",
-    "test/acceptance/bookings/cancel.test.ts": "f6ff428c2b6fe606eb77236c88ab55e8bb38164dbf927f37c086db0975c5d221",
+    "test/acceptance/bookings/cancel.test.ts": "4fab71b79cea439f1536620967d37896059040d0cde99c1ef38c2f197a335ca9",
     "test/acceptance/bookings/not-yours.test.ts": "3c07a86525d9903a814c9cd17cf940350eb915eabe6a52d8e9cf84f7d39210d1",
-    "test/acceptance/bookings/started.test.ts": "406a50a907dcdfe04002b3d3823db679e7a7c49a28eda944b2b66b5db4042734"
+    "test/acceptance/bookings/started.test.ts": "893761e403e7481bd92fe9bf8699447b089d43cccff8d2b170c4cbfc8a6b9ad4"
   },
   "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
 }

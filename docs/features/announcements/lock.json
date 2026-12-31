@@ -1,13 +1,13 @@
 {
   "feature": "announcements",
-  "lockedAt": "2026-12-31T14:16:02.838Z",
+  "lockedAt": "2026-12-31T14:51:46.373Z",
   "files": {
-    "docs/features/announcements/spec.md": "244b348bc28e14c9a575c0f9c922c483f2bdcd5aafee27af08e1693a7ef9a2a4",
+    "docs/features/announcements/spec.md": "8a1409668c3c8b4949ae8f27cd8bf79cddf0d12f9a604006a2d64184e998e509",
     "test/acceptance/announcements/publish.test.ts": "b1d26a4dde0b1b93546138868e6bd90fe6adf25d174ee0d1316664e300a70355",
     "test/acceptance/announcements/wrong-announcement.test.ts": "f436dfd785ec4cb0f29f0567835d636262ef5ef9601ba12d824bc04a4a9f2426",
     "test/acceptance/announcements/expires.test.ts": "9aeb317f1ea23c09eca8cf96f474d363c8750d3dcd79b78898f77908eca2d909",
     "test/acceptance/announcements/offset.test.ts": "18c3760f5256772b649b7d28a1dea4f1441b97c04e29c227ffca5ac93ff3d292",
-    "test/acceptance/announcements/wrong-end.test.ts": "6b6a91eb077e44bc8ab45c7f59fe2f97bcdb4fd9106c9f81991406c5de2cb84e"
+    "test/acceptance/announcements/wrong-end.test.ts": "ba6812654c480d475abf114f54ce8879ecf90d08d28664d0ba260a3eb1f4e139"
   },
   "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
 }

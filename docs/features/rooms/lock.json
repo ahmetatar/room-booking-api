@@ -1,12 +1,12 @@
 {
   "feature": "rooms",
-  "lockedAt": "2026-12-31T14:16:02.476Z",
+  "lockedAt": "2026-12-31T14:51:45.995Z",
   "files": {
-    "docs/features/rooms/spec.md": "c9ffa0f64b12895f7eb4f51405d520dee2a775ffdc606a63fb3fc62e61187cee",
+    "docs/features/rooms/spec.md": "53ac53e7ff3c7663094814cf4266d5cbefc01883053498168e2d5b4233892ad4",
     "test/acceptance/rooms/add-room.test.ts": "721325b51ab0fe3560930c70192fde3fcb1b9f0560c4b89fb1f35dae28b9ae7c",
     "test/acceptance/rooms/wrong-room.test.ts": "9f984fdd3f564c9fe1d3a20f7fa1eb3de99b773bfc7d665acc5f75f33fe9fa4a",
     "test/acceptance/rooms/name-taken.test.ts": "09babbffd2c463bc0f19129af6790163df53025813475baa5d5c71b5c5d3bfa7",
-    "test/acceptance/rooms/unknown-room.test.ts": "8338e1f952c570f157b05e3fd7cc791ecdbbe10cb7264fe9351c463b6922d6c5",
+    "test/acceptance/rooms/unknown-room.test.ts": "c0120d6aca08fb95aa11af7f8a601023d4d499c1331a30e470e7ff86fb60c974",
     "test/acceptance/rooms/list-rooms.test.ts": "36637d0b24d52b755652c63d890f5cf062065f4b706d309a49f6d0a68c344ae8"
   },
   "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"

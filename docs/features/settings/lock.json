@@ -1,8 +1,8 @@
 {
   "feature": "settings",
-  "lockedAt": "2026-12-31T14:16:02.351Z",
+  "lockedAt": "2026-12-31T14:51:45.869Z",
   "files": {
-    "docs/features/settings/spec.md": "ef3fcc6d09ed7ab982123ca8b2a1b629c52546822b3ee4e5e09e32af70736eb3",
+    "docs/features/settings/spec.md": "1509782a9c2feaf8e08f03c93bab21d8e05d409edb1dee41219e193d0138d190",
     "test/acceptance/settings/default-hours.test.ts": "df70078721a7c363e521322cec6b48610fba95ba69cd1ff0e2428213c0c151d6",
     "test/acceptance/settings/change-hours.test.ts": "5a8ab5c399fbce60427679e4834afdf57e2932c333e3c801a6731a7a814f3bf6",
     "test/acceptance/settings/hours-in-order.test.ts": "1925137817bdf5bd381c1b76ccdd2815b9244ba5f08f53ac49aa0de30d278abb",

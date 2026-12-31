@@ -1,12 +1,12 @@
 {
   "feature": "room-search",
-  "lockedAt": "2026-12-31T14:16:02.719Z",
+  "lockedAt": "2026-12-31T14:51:46.245Z",
   "files": {
-    "docs/features/room-search/spec.md": "25ddacd85da16694c0c352175d4a1477e0c1e419f9cf981859b8f056ffe494d0",
-    "test/acceptance/room-search/min-capacity.test.ts": "6eea34060a750e49a389ee0f595c24fe30585dc9b3bed6f043a2b56b494197a4",
-    "test/acceptance/room-search/equipment.test.ts": "5154a9ae7d5084611af0fcf5163da4f1816e7109e780fc7d7ace50b89ca18ef7",
+    "docs/features/room-search/spec.md": "8822c52b7eddf50d489419af5d0fea65922b193fd0ab3f69f54cd9aac39d1ce9",
+    "test/acceptance/room-search/min-capacity.test.ts": "e36ad0c07f93397475844d06711aeab7a7c8c7933524c17e6086045ad333924a",
+    "test/acceptance/room-search/equipment.test.ts": "deef228d3cf16a08aeedc068c1bf613afdaae9baac6fc19c0b45291e560525eb",
     "test/acceptance/room-search/filters-together.test.ts": "ba66e07230aee5b601cfd72727c8ae952df2a5e6eab87240214f7e331403898c",
-    "test/acceptance/room-search/wrong-filters.test.ts": "716c4c85877b9d84d2c20c7019aeab5430c2ace68ce260cbc4307122dffe862a",
+    "test/acceptance/room-search/wrong-filters.test.ts": "2584f95b2218148a4f53a685c768aa3ddb571b6ee3baed8c3ad81175322e730a",
     "test/acceptance/room-search/sort.test.ts": "d0dbcd70452173a839835c282554c62bbeaaddfae544b9d2973d1eba8e135dd4",
     "test/acceptance/room-search/sort-filtered.test.ts": "eedc38fe5115b2e573d15bd593afbbc9bae68fa2b3bc94a9dff68155f08cd257"
   },
