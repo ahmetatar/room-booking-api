@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { HttpError } from '../../shared/errors.ts';
 import { readInput } from '../../shared/input.ts';
 import type { ModuleContext } from '../load.ts';
-import { addUser } from './service.ts';
+import { addUser, startSession } from './service.ts';
 
 /** Half of a surrogate pair is no character: it could not be stored or hashed as it was sent. */
 const text = () => z.string().refine((value) => value.isWellFormed(), 'not valid Unicode');
@@ -21,12 +21,20 @@ const newUser = z.strictObject({
   password: text().min(10).max(128),
 });
 
-export default function authenticationRoutes({ db }: ModuleContext) {
+/** Any two texts: what could not be an account's is answered like what is not. The email is compared as it is kept. */
+const credentials = z.strictObject({ email: z.string().trim().toLowerCase(), password: z.string() });
+
+export default function authenticationRoutes({ db, now }: ModuleContext) {
   const router = Router();
   router.post('/users', async (req, res) => {
     const user = await addUser(db, readInput(newUser, req.body));
     if (!user) throw new HttpError(409, 'this email has an account');
     res.status(201).json(user);
+  });
+  router.post('/sessions', async (req, res) => {
+    const session = await startSession(db, now, readInput(credentials, req.body));
+    if (!session) throw new HttpError(401, 'wrong email or password');
+    res.status(201).json(session);
   });
   return router;
 }

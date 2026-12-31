@@ -1,5 +1,6 @@
+import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { hashPassword } from './password.ts';
+import { hashPassword, isPassword } from './password.ts';
 
 export interface NewUser {
   email: string;
@@ -12,6 +13,8 @@ export interface User {
   email: string;
   name: string;
 }
+
+const SESSION_MS = 12 * 60 * 60 * 1000;
 
 /** The name is read as bytes, because node:sqlite can cut a text short at a U+0000 in it. */
 const COLUMNS = 'id, email, CAST(name AS BLOB) AS name';
@@ -27,4 +30,16 @@ export async function addUser(db: DatabaseSync, { email, name, password }: NewUs
     .prepare(`INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING ${COLUMNS}`)
     .get(email, name, hash);
   return row && toUser(row);
+}
+
+const hashToken = (token: string) => createHash('sha256').update(token).digest();
+
+/** Starts a session of the user with this email and password, or gives undefined when they are not right. */
+export async function startSession(db: DatabaseSync, now: () => Date, { email, password }: { email: string; password: string }) {
+  const user = db.prepare('SELECT id, password_hash FROM users WHERE email = ?').get(email);
+  if (!(await isPassword(password, user?.password_hash as string | undefined))) return undefined;
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = new Date(now().getTime() + SESSION_MS).toISOString();
+  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(hashToken(token), user!.id as number, expiresAt);
+  return { token, expiresAt };
 }
