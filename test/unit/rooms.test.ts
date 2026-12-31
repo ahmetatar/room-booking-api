@@ -58,3 +58,13 @@ test('a minimum capacity counts by its value, however it is written and however 
     assertError(await app.send('GET', `/rooms?${query}`), 400, query);
   }
 });
+
+test('the filters count however many other parameters come before them', async () => {
+  assertStatus(await add('Fuji'), 201);
+  const others = 'a=1&'.repeat(1000);
+  assert.deepEqual(assertStatus(await app.send('GET', `/rooms?${others}minCapacity=9`), 200).rooms, []);
+  assert.deepEqual(assertStatus(await app.send('GET', `/rooms?${others}equipment=screen`), 200).rooms, []);
+  for (const query of [`${others}minCapacity=0`, `${others}equipment=sofa`, `minCapacity=8&${others}minCapacity=9`]) {
+    assertError(await app.send('GET', `/rooms?${query}`), 400, query.slice(-30));
+  }
+});
