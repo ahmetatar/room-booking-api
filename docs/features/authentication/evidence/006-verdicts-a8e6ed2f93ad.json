@@ -1,0 +1,57 @@
+{
+  "kind": "verdicts",
+  "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+  "lock": "40e21d9db70a52a72b07e36d444e855ea315d4edf82374d2550694716571ffe7",
+  "units": [
+    "registration",
+    "login"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "A tab, newline and capitals around ada@example.com and a spaced name with an emoji gave 201 with exactly id, ada@example.com and the trimmed name; a name of 60 emoji gave 201 too.",
+      "reach": "POST /users stores the user through hashPassword, whose scrypt input the diff changes.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "14 wrong bodies (missing, null or number fields, a name of 61, passwords of 9 and 129 emoji, an email above 254, an array, an extra id and others) each gave 400 with an error; the same email then gave 201.",
+      "reach": "The right account created after the refusals goes through the changed hashPassword.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "aDa@eXample.com gave 409 and ada3@example.com 201; 30 requests at once for one new address in different letters gave one 201 and 29 times 409.",
+      "reach": "addUser awaits the changed hashPassword before the insert that decides who gets the email.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "With pairs of accounts sharing passwords of 64, 65 and 128 characters, with U+0000 and non-ASCII, none was in the database, WAL or shm file as UTF-8, UTF-16, base64, hex or bare SHA-256; all 20 users had different salts and keys.",
+      "reach": "The diff changes what goes into scrypt, and so the stored hash.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "After a restart, 8 accounts, also with long, U+0000 and non-ASCII passwords, each signed in twice at once with 201, expiresAt 12 hours later and different tokens of 43 characters; no database file held a token as text, base64 or hex, or its raw bytes.",
+      "reach": "Sign-in checks the password through the changed derive.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "22 wrong pairs (empty, U+0000 added or left out, 90000 characters, half a surrogate, cut-off long passwords, another user's password, SQL text and others) and 20 at once all gave 401 with the same body; a known and an unknown email took about 52 ms each.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "An account made before this change with a password above 64 bytes or with U+0000 can no longer sign in, because the stored text does not tell the two forms apart. By reading, not tried; it matters only if such accounts exist."
+  ],
+  "at": "2026-12-31T21:27:23.133Z"
+}

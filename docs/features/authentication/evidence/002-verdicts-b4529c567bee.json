@@ -1,0 +1,37 @@
+{
+  "kind": "verdicts",
+  "commit": "b4529c567bee8cda5f3757ac504bf78e8ada0854",
+  "lock": "40e21d9db70a52a72b07e36d444e855ea315d4edf82374d2550694716571ffe7",
+  "units": [
+    "registration"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Mixed-case email with tab, newline and plus tag gave 201 with only id, the trimmed lower-case email and the trimmed name; a 60-character name, a Unicode name and one with SQL in it were answered as sent.",
+      "commit": "b4529c567bee8cda5f3757ac504bf78e8ada0854"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Each missing, null or wrongly typed field, name of 0 or 61, password of 9 or 129, email of 255 characters or malformed, unknown field and non-object body gave 400 with an error text; the same email then gave 201, as did a 254-character email and passwords of 10 and 128.",
+      "commit": "b4529c567bee8cda5f3757ac504bf78e8ada0854"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "A repeat in other case with spaces gave 409, also for an address in other letters after a restart; 30 requests at once for one new address in mixed case gave one 201 and 29 409, and 30 different addresses at once all gave 201.",
+      "commit": "b4529c567bee8cda5f3757ac504bf78e8ada0854"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "With dozens of accounts sharing one password, the database, WAL and shm files held it neither as text, hex, base64 nor UTF-16, and all 41 salts and 41 keys were different; a stored key matched a fresh scrypt of the password at N=16384.",
+      "commit": "b4529c567bee8cda5f3757ac504bf78e8ada0854"
+    }
+  ],
+  "faults": [],
+  "notes": [],
+  "at": "2026-12-31T21:23:13.419Z"
+}

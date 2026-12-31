@@ -1,0 +1,56 @@
+{
+  "kind": "verdicts",
+  "commit": "ec0207f993559e732c71257e93974197135b25b1",
+  "lock": "40e21d9db70a52a72b07e36d444e855ea315d4edf82374d2550694716571ffe7",
+  "units": [
+    "registration",
+    "login"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "` Ada@Example.com ` and ` Ada ` gave 201 with exactly id 1, ada@example.com and Ada; a name of 60 emoji and passwords of 128 characters and 128 emoji were accepted too.",
+      "reach": "The diff rewrites how hashPassword builds its stored text and edits routes.ts, both on the way of POST /users.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Each missing field, a number as password, a name of 61, an email of 255, passwords of 9 emoji and 129 characters, and an unknown field gave 400 with an error text; a right account for the same email then gave 201.",
+      "reach": "The diff edits routes.ts, which holds the validation of POST /users, and hashPassword, which the right account afterwards runs through.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "aDa@EXAMPLE.com gave 409 and other addresses 201; thirty requests at once for one new address in mixed case gave one 201 and twenty-nine 409.",
+      "reach": "The diff edits service.ts, and hashPassword, which addUser awaits before its insert.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "Two accounts with the same password had different salts and keys, and the password was not in the database file or its WAL as text, base64 or hex.",
+      "reach": "The diff changes how the stored hash is put together and adds a table.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "One sign-in as `  ADA@example.COM ` and twenty at once all gave 201 with 21 different 43-character tokens, expiresAt was 12 hours ahead, and no token was in the database file as text, bytes, base64 or hex; sign-in also worked after a restart.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "fail",
+      "reason": "Account ada@example.com has the password `correct horse battery`; POST /sessions with that password followed by one U+0000 (JSON \\u0000), and with three, gave 201 and a token, expected 401 with the same body as other wrong passwords. isPassword in src/modules/authentication/password.ts relies on scrypt alone, whose HMAC pads a key of up to 64 bytes with zero bytes, so trailing U+0000 make no difference; the other wrong passwords and emails tried gave the same 401.",
+      "commit": "ec0207f993559e732c71257e93974197135b25b1"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "A wrong password and an unknown email also take about the same time (55 ms and 51 ms on average over 15 requests each)."
+  ],
+  "at": "2026-12-31T21:25:13.497Z"
+}
