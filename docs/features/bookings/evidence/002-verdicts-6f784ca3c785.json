@@ -1,0 +1,46 @@
+{
+  "kind": "verdicts",
+  "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0",
+  "lock": "443138c0eb259bdda3fac8aaa1b43de0b5b5b4aac476a6c77e7338906ed30505",
+  "units": [
+    "creation"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "On npm start, booked with -05:30 and nine fraction digits, with +14:00 across a date, and on 29 February 2028: each was 201 with the contract's UTC form. GET /bookings was identical before and after a restart on the same file.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "No header, an ended session, Basic and Token schemes, a malformed Bearer, a changed token and a token in the query all gave 401 with an error, for POST also with a wrong or missing body. The user's list was unchanged; an expired session also got 401.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Berlin on both clock-change days, the whole 24-hour and 25-hour day to midnight, a minute past midnight, two days, start at closing, Asia/Katmandu 09:15-17:45 and Kiritimati across a UTC date gave 201 within the hours and 400 outside. Bookings stayed the same after the hours changed.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "fail",
+      "reason": "POST /bookings with a malformed startsAt such as 2027-02-29T09:00:00Z, 2027-03-02T09:00:00+0300, 2027-03-02T24:00:00Z or a leading space, and a valid endsAt, answered 500 {\"error\":\"internal error\"}; expected 400. src/modules/bookings/routes.ts:29 calls startsAt.getTime() on a string (TypeError: startsAt.getTime is not a function), because a failed datetime() check does not abort when the whole-minute refine passes. Nothing was booked, and the same values as endsAt gave 400.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "Two users booked concurrently, out of order and in two rooms at equal starts: each list had only that user's bookings, by startsAt then id, and ?userId=1 changed nothing. With the clock moved a year on, all past bookings were still listed.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "-00:00 is accepted as an offset; the spec leaves it open.",
+    "Any fix should cover every format failure of startsAt, not only the examples: the refine at routes.ts:19 passes whenever the text contains T..:..:00 followed by Z, + or -."
+  ],
+  "at": "2026-12-31T22:11:04.346Z"
+}
