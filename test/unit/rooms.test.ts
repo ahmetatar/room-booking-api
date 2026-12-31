@@ -32,10 +32,10 @@ test('an id that is too large to be a number of a room is a 404', async () => {
   for (const id of ['0', '9'.repeat(30), '9'.repeat(400), '١']) assertError(await app.send('GET', `/rooms/${encodeURIComponent(id)}`), 404, id);
 });
 
-test("the list follows JavaScript's order, also above U+FFFF, and ignores query parameters", async () => {
+test("the list follows JavaScript's order, also above U+FFFF, and ignores other query parameters", async () => {
   // In UTF-8 bytes U+FF21 comes before U+1F600; in JavaScript's UTF-16 units it comes after.
   for (const name of ['\uff21', '😀', 'b', 'a\u0000c', 'a\u0000B']) assertStatus(await add(name), 201, name);
-  const { rooms } = assertStatus(await app.send('GET', '/rooms?sort=capacity&minCapacity=100'), 200) as { rooms: { name: string }[] };
+  const { rooms } = assertStatus(await app.send('GET', '/rooms?color=blue'), 200) as { rooms: { name: string }[] };
   assert.deepEqual(rooms.map((room) => room.name), ['a\u0000B', 'a\u0000c', 'b', '😀', '\uff21']);
 });
 
@@ -47,4 +47,14 @@ test('a name is compared by the steps of the spec, and no further', async () => 
   }
   // The dot goes only from an i, and other marks and look-alike forms stay apart.
   for (const name of ['z', 'ż', 'Cagri', 'Çağrı', 'fi', 'ﬁ']) assertStatus(await add(name), 201, name);
+});
+
+test('a minimum capacity counts by its value, however it is written and however long', async () => {
+  assertStatus(await add('Fuji'), 201);
+  for (const [digits, count] of [['008', 1], ['9', 0], ['9'.repeat(400), 0]] as const) {
+    assert.equal(assertStatus(await app.send('GET', `/rooms?minCapacity=${digits}`), 200, digits).rooms.length, count, digits);
+  }
+  for (const query of ['minCapacity=000', 'minCapacity', 'equipment', 'equipment=Screen', 'equipment=screen,%20phone']) {
+    assertError(await app.send('GET', `/rooms?${query}`), 400, query);
+  }
 });

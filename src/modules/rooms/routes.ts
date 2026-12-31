@@ -14,6 +14,14 @@ const newRoom = z.strictObject({
 
 const DIGITS = /^[0-9]+$/;
 
+// A parameter that is there twice comes as an array, which z.string() refuses. Others than these are ignored.
+const roomFilter = z.object({
+  // Not z.coerce, which refuses a number so long that it becomes Infinity; no room has that many, so the list is empty.
+  minCapacity: z.string().regex(DIGITS, 'must be a whole number, as digits only').transform(Number)
+    .refine((capacity) => capacity >= 1, 'must be 1 or more').optional(),
+  equipment: z.string().transform((list) => list.split(',')).pipe(z.array(z.enum(EQUIPMENT))).optional(),
+});
+
 export default function roomRoutes({ db }: ModuleContext) {
   const router = Router();
   router.post('/rooms', (req, res) => {
@@ -21,8 +29,8 @@ export default function roomRoutes({ db }: ModuleContext) {
     if (!room) throw new HttpError(409, 'a room with this name exists');
     res.status(201).json(room);
   });
-  router.get('/rooms', (_req, res) => {
-    res.json({ rooms: listRooms(db) });
+  router.get('/rooms', (req, res) => {
+    res.json({ rooms: listRooms(db, readInput(roomFilter, req.query)) });
   });
   router.get('/rooms/:id', (req, res) => {
     const { id } = req.params;

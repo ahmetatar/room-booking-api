@@ -44,15 +44,25 @@ export function findRoom(db: DatabaseSync, id: number): Room | undefined {
   return row && toRoom(row);
 }
 
+export interface RoomFilter {
+  /** At least 1; may be Infinity. */
+  minCapacity?: number;
+  /** A room has to have every one of these. */
+  equipment?: Equipment[];
+}
+
 /**
- * Every room, by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
+ * The rooms that pass the filter, by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
  * `<` for characters above U+FFFF. No two rooms compare as equal: names that are
  * equal in lower case have the same key, which is unique.
  */
-export function listRooms(db: DatabaseSync): Room[] {
+export function listRooms(db: DatabaseSync, { minCapacity = 1, equipment = [] }: RoomFilter = {}): Room[] {
   return db
-    .prepare(`SELECT ${COLUMNS} FROM rooms`)
-    .all()
+    .prepare(
+      `SELECT ${COLUMNS} FROM rooms WHERE capacity >= ?
+       AND NOT EXISTS (SELECT 1 FROM json_each(?) AS wanted WHERE wanted.value NOT IN (SELECT value FROM json_each(rooms.equipment)))`,
+    )
+    .all(minCapacity, JSON.stringify(equipment))
     .map(toRoom)
     .map((room) => ({ room, key: room.name.toLowerCase() }))
     .sort((a, b) => (a.key < b.key ? -1 : 1))
