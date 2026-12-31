@@ -31,3 +31,10 @@ test('an id that is too large to be a number of a room is a 404', async () => {
   assertStatus(await add('Fuji'), 201);
   for (const id of ['0', '9'.repeat(30), '9'.repeat(400), '١']) assertError(await app.send('GET', `/rooms/${encodeURIComponent(id)}`), 404, id);
 });
+
+test("the list follows JavaScript's order, also above U+FFFF, and ignores query parameters", async () => {
+  // In UTF-8 bytes U+FF21 comes before U+1F600; in JavaScript's UTF-16 units it comes after.
+  for (const name of ['\uff21', '😀', 'b', 'a\u0000c', 'a\u0000B']) assertStatus(await add(name), 201, name);
+  const { rooms } = assertStatus(await app.send('GET', '/rooms?sort=capacity&minCapacity=100'), 200) as { rooms: { name: string }[] };
+  assert.deepEqual(rooms.map((room) => room.name), ['a\u0000B', 'a\u0000c', 'b', '😀', '\uff21']);
+});

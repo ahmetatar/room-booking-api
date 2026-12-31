@@ -37,3 +37,17 @@ export function findRoom(db: DatabaseSync, id: number): Room | undefined {
   const row = db.prepare(`SELECT ${COLUMNS} FROM rooms WHERE id = ?`).get(id);
   return row && toRoom(row);
 }
+
+/**
+ * Every room, by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
+ * `<` for characters above U+FFFF. No two rooms compare as equal, since their lower-case names are unique.
+ */
+export function listRooms(db: DatabaseSync): Room[] {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM rooms`)
+    .all()
+    .map(toRoom)
+    .map((room) => ({ room, key: room.name.toLowerCase() }))
+    .sort((a, b) => (a.key < b.key ? -1 : 1))
+    .map(({ room }) => room);
+}

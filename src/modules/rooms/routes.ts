@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { HttpError } from '../../shared/errors.ts';
 import { readInput } from '../../shared/input.ts';
 import type { ModuleContext } from '../load.ts';
-import { EQUIPMENT, addRoom, findRoom } from './service.ts';
+import { EQUIPMENT, addRoom, findRoom, listRooms } from './service.ts';
 
 const newRoom = z.strictObject({
   // Half of a surrogate pair is no character, and the database could not keep it as it was sent.
@@ -20,6 +20,9 @@ export default function roomRoutes({ db }: ModuleContext) {
     const room = addRoom(db, readInput(newRoom, req.body));
     if (!room) throw new HttpError(409, 'a room with this name exists');
     res.status(201).json(room);
+  });
+  router.get('/rooms', (_req, res) => {
+    res.json({ rooms: listRooms(db) });
   });
   router.get('/rooms/:id', (req, res) => {
     const { id } = req.params;
