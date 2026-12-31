@@ -35,7 +35,9 @@ export default function bookingRoutes({ db, now }: ModuleContext) {
     const { roomId, startsAt, endsAt } = readInput(newBooking(now()), req.body);
     if (!findRoom(db, roomId)) throw new HttpError(404, 'no such room');
     if (!isWithinOpeningHours(readSettings(db), startsAt, endsAt)) throw new HttpError(400, 'not within the opening hours of one day');
-    res.status(201).json(addBooking(db, user.id, { roomId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() }));
+    const booking = addBooking(db, user.id, { roomId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
+    if (!booking) throw new HttpError(409, 'the time is taken');
+    res.status(201).json(booking);
   });
   router.get('/bookings', (req, res) => {
     const { user } = signedIn({ db, now }, req);

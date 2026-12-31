@@ -49,3 +49,13 @@ test('a time that is no date and time is refused with 400, also when the rest of
     assertError(await book(app, ada, room.id, right.start, wrong), 400, `endsAt ${wrong}`);
   }
 });
+
+test('a time is taken by its moments, however its offset is written', async (t) => {
+  const app = await startApp({ now: clockAt('2027-01-04T07:00:00.000Z').now });
+  t.after(() => app.stop());
+  const ada = await newUser(app, 'Ada');
+  const room = await addRoom(app, 'Fuji');
+  assertStatus(await book(app, ada, room.id, '2027-01-05T09:00:00Z', '2027-01-05T10:00:00Z'), 201);
+  assertError(await book(app, ada, room.id, '2027-01-05T12:59:00+03:00', '2027-01-05T13:59:00+03:00'), 409);
+  assertStatus(await book(app, ada, room.id, '2027-01-05T13:00:00+03:00', '2027-01-05T14:00:00+03:00'), 201);
+});

@@ -23,3 +23,9 @@
 - **Decision:** a time whose year in UTC has no four digits gives 400.
 - **Reason:** the answer could not have it in the form of the contract, and it would not sort as a time. Announcements do the same.
 - **Rejected:** storing times as numbers.
+
+## The insert itself refuses a taken time
+
+- **Decision:** a booking is written by one `INSERT ... SELECT ... WHERE NOT EXISTS`; when no row comes back, the time is taken. Whatever later frees a time has to be left out by that `NOT EXISTS`.
+- **Reason:** SQLite runs one writing statement at a time, so nothing can be booked between the look and the write, and no migration is needed.
+- **Rejected:** a trigger on the table, which would also need its error told apart from others; a check in TypeScript before the write, which the quality policy rules out.

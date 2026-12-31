@@ -24,12 +24,20 @@ function toBooking(row: Record<string, unknown>): Booking {
   };
 }
 
-/** Books the room, which has to exist, for the user. */
-export function addBooking(db: DatabaseSync, userId: number, { roomId, startsAt, endsAt }: NewBooking): Booking {
+/**
+ * Books the room, which has to exist, for the user, or gives undefined when the time is taken: a booking of the room has a
+ * moment in common with it. One statement looks and writes, so the database decides that, also for requests at the same time.
+ */
+export function addBooking(db: DatabaseSync, userId: number, { roomId, startsAt, endsAt }: NewBooking): Booking | undefined {
   const row = db
-    .prepare(`INSERT INTO bookings (room_id, user_id, starts_at, ends_at) VALUES (?, ?, ?, ?) RETURNING ${COLUMNS}`)
-    .get(roomId, userId, startsAt, endsAt);
-  return toBooking(row!);
+    .prepare(
+      `INSERT INTO bookings (room_id, user_id, starts_at, ends_at)
+       SELECT ?, ?, ?, ?
+       WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE room_id = ? AND starts_at < ? AND ends_at > ?)
+       RETURNING ${COLUMNS}`,
+    )
+    .get(roomId, userId, startsAt, endsAt, roomId, endsAt, startsAt);
+  return row && toBooking(row);
 }
 
 /** The user's bookings, past ones too, by start and then by id. */
