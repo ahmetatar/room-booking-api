@@ -1,0 +1,58 @@
+# "godwit check" is a required check on main.
+# A feature's branch may not change this file.
+name: godwit
+
+on:
+  pull_request:
+  # what lands on the base is checked too, so that a fault there is not put down to the next feature
+  push:
+    branches: [main] # the Base of architecture.md
+
+# only the newest commit's result counts
+concurrency:
+  group: godwit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read # whether the pull request shows a changed spec
+
+jobs:
+  part:
+    name: godwit part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4] # the AC tests are shared between these jobs; for more of them, go on counting
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the approvals and results are read from the history
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install the packages
+        run: npm ci
+
+      # an exact version, never a branch
+      - name: godwit check
+        run: npx --yes github:ahmetatar/godwit#v0.5.0 check --head "$HEAD" --branch "$BRANCH" --part "$PART" --wait 300
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          PART: ${{ matrix.part }}/${{ strategy.job-total }}
+
+  # the one required check: every part passed
+  check:
+    name: godwit check
+    needs: part
+    if: ${{ !cancelled() }} # without this a failed part would skip it, and GitHub takes a skipped check for a passed one
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.part.result }}
