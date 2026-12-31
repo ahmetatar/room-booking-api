@@ -1,0 +1,79 @@
+{
+  "kind": "tests",
+  "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b",
+  "lock": "7ec6e23baae9e0d94d710a60b67ece3574ebd27941fd0ee3f4059ea2edcd09b3",
+  "units": [
+    "publishing",
+    "expiry"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/announcements/publish.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/announcements/wrong-announcement.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/announcements/expires.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/announcements/offset.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/announcements/wrong-end.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2026-12-31T21:40:16.966Z"
+}

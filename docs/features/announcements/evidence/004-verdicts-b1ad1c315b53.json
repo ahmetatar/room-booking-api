@@ -1,0 +1,46 @@
+{
+  "kind": "verdicts",
+  "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b",
+  "lock": "7ec6e23baae9e0d94d710a60b67ece3574ebd27941fd0ee3f4059ea2edcd09b3",
+  "units": [
+    "publishing",
+    "expiry"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Published one at 07:00 and two at 08:00 on a set clock and saw them newest first, higher id first on a tie. On the real server two announcements came back the same, in the same order, after a restart.",
+      "reach": "The diff changes the INSERT, the POST schema and the SELECT of the list that this AC runs through.",
+      "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "14 wrong bodies (missing, blank, null or non-string fields, 101 characters, 2001 emoji, id, publishedAt, an unknown field beside a valid end, an array, null) each gave 400 and the list stayed empty; a title of 100 emoji was accepted.",
+      "reach": "The diff rebuilds the schema of the POST body as a function and adds expiresAt to it.",
+      "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Ends 1 ms, 1 s, 10 min and 2 h away were each unlisted exactly at their moment, also after a restart and for 30 published at once; those without an end were still listed with null ten years later. On the real server a 3 second end disappeared in real time.",
+      "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "Ends at +14:00, -05:00, -12:00, -00:00 and +03:00 with milliseconds were answered and listed as the right UTC moment, across day changes too, and were unlisted at it.",
+      "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "At 07:00 UTC, 39 ends that were past, equal to now or malformed (such as 10:00+03:00, 24:00, second 60, +0300, +24:00, 29 February 2027, lower case z, booleans, arrays) each gave 400 with an error text and the list stayed empty; 12:45+05:45, which is now, gave 400 and 07:00:00.001Z gave 201.",
+      "commit": "b1ad1c315b530ada7ef75316ab4101855d2aa80b"
+    }
+  ],
+  "faults": [],
+  "notes": [],
+  "at": "2026-12-31T21:41:07.594Z"
+}
