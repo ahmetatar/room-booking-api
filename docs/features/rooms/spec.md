@@ -22,8 +22,10 @@ The office keeps a list of its meeting rooms, which people look through and late
 
 ## Edge cases and errors
 
-- Two names are the same when they are equal in lower case, as JavaScript's `toLowerCase()` gives it. This holds for every alphabet: `Öykü` and `ÖYKÜ` are the same name.
-- "By name" compares the names in lower case with JavaScript's `<`.
+- Two names are the same when they are equal after these steps: JavaScript's `toLowerCase()`, then `normalize('NFD')`, then every `ı` (U+0131) and every `i` directly followed by U+0307 becomes a plain `i`. This holds for every alphabet: `Öykü` and `ÖYKÜ` are the same name.
+- So `I`, `İ`, `ı` and `i` are one letter when names are compared: `ŞİŞLİ` and `şişli` are the same name, and so are `IŞIK` and `ışık`. `Öykü` written with combining marks is the same name as `Öykü` written without them. Other letters stay apart: `Şişli` and `Sisli` are two names.
+- These steps only compare names. The name is stored and answered as it was sent, without the spaces at its ends.
+- "By name" compares the names in lower case, as `toLowerCase()` alone gives it, with JavaScript's `<`. The other steps above do not change the order.
 - An id in a path is decimal digits only. Anything else, such as `1e0`, `0x1` or `1.5`, is a 404, as for an unknown one.
 - Query parameters of `GET /rooms` are ignored.
 - An unknown field, or an unknown word in `equipment`: 400.
@@ -68,11 +70,11 @@ The office keeps a list of its meeting rooms, which people look through and late
 - **Unit:** `registration`
 - **Check:** `test`
 - **Tests:** `test/acceptance/rooms/name-taken.test.ts`
-- **Example:** after `Öykü`, both `ÖYKÜ` and ` öykü ` give 409, and `Öykü 2` gives 201
+- **Example:** after `Öykü`, `ÖYKÜ`, ` öykü ` and `Öykü` with combining marks give 409, and `Öykü 2` gives 201; after `ŞİŞLİ`, `şişli` gives 409 and `Sisli` 201; after `IŞIK`, `ışık` gives 409
 
-**Given** a room called `Öykü`
+**Given** rooms called `Öykü`, `ŞİŞLİ` and `IŞIK`
 
-**When** a client adds a room whose name differs only in case or in spaces at its ends
+**When** a client adds a room whose name differs from one of them only in case, in which of `I`, `İ`, `ı` and `i` it has, in combining marks or in spaces at its ends
 
 **Then** the answer is 409 with an `error` text
 
@@ -108,12 +110,25 @@ The office keeps a list of its meeting rooms, which people look through and late
 - **Unit:** `listing`
 - **Check:** `test`
 - **Tests:** `test/acceptance/rooms/list-rooms.test.ts`
-- **Example:** `everest`, `Ararat`, `Zugspitze`, `Öykü`, `Fuji` are listed as Ararat, everest, Fuji, Zugspitze, Öykü; with no room the list is `[]`
+- **Example:** `ışık`, `everest`, `Ararat`, `Zugspitze`, `Öykü`, `Fuji` are listed as Ararat, everest, Fuji, Zugspitze, Öykü, ışık; with no room the list is `[]`
 
-**Given** no room, and then five rooms that were added in another order
+**Given** no room, and then six rooms that were added in another order
 
 **When** a client sends GET /rooms
 
 **Then** the answer is 200 with an empty list at first
 
-**And** then with all five, whole, by name without regard to case
+**And** then with all six, whole, by name without regard to case
+
+### `AC-07` A name is kept as it was sent
+
+- **Unit:** `registration`
+- **Check:** `test`
+- **Tests:** `test/acceptance/rooms/name-as-sent.test.ts`
+- **Example:** `ŞİŞLİ`, `ışık` and `Öykü` with combining marks are each read back with the very same characters
+
+**Given** no room is there
+
+**When** a client adds rooms with these names, and reads each one and the list
+
+**Then** every answer has each name exactly as it was sent

@@ -1,0 +1,68 @@
+{
+  "kind": "tests",
+  "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431",
+  "lock": "307128c77a1e8fa7137d0e0c74e2b2ecee63d7e14b87a2f40306dc821781977c",
+  "units": [
+    "registration"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/rooms/add-room.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/rooms/wrong-room.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/rooms/name-taken.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/rooms/unknown-room.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2026-12-31T20:57:22.053Z"
+}

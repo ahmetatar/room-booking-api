@@ -1,0 +1,60 @@
+import type { DatabaseSync } from 'node:sqlite';
+
+export const EQUIPMENT = ['phone', 'screen', 'video', 'whiteboard'] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+export interface NewRoom {
+  name: string;
+  capacity: number;
+  equipment: Equipment[];
+}
+
+export interface Room extends NewRoom {
+  id: number;
+}
+
+/** The name is read as bytes, because node:sqlite can cut a text short at a U+0000 in it. */
+const COLUMNS = 'id, CAST(name AS BLOB) AS name, capacity, equipment';
+
+function toRoom(row: Record<string, unknown>): Room {
+  return {
+    id: row.id as number,
+    name: Buffer.from(row.name as Uint8Array).toString(),
+    capacity: row.capacity as number,
+    equipment: JSON.parse(row.equipment as string) as Equipment[],
+  };
+}
+
+/** What names are compared by: two names are the same when their keys are equal. It is not the order of the list. */
+function nameKey(name: string): string {
+  // I, İ, ı and i become one letter. toLowerCase() makes İ an i with U+0307, which goes with the dotless ı.
+  return name.toLowerCase().normalize('NFD').replace(/\u0131|i\u0307/g, 'i');
+}
+
+/** Adds the room, or gives undefined when its name is taken. The database decides that, also for requests at the same time. */
+export function addRoom(db: DatabaseSync, { name, capacity, equipment }: NewRoom): Room | undefined {
+  const row = db
+    .prepare(`INSERT INTO rooms (name, name_key, capacity, equipment) VALUES (?, ?, ?, ?) ON CONFLICT (name_key) DO NOTHING RETURNING ${COLUMNS}`)
+    .get(name, nameKey(name), capacity, JSON.stringify([...new Set(equipment)].sort()));
+  return row && toRoom(row);
+}
+
+export function findRoom(db: DatabaseSync, id: number): Room | undefined {
+  const row = db.prepare(`SELECT ${COLUMNS} FROM rooms WHERE id = ?`).get(id);
+  return row && toRoom(row);
+}
+
+/**
+ * Every room, by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
+ * `<` for characters above U+FFFF. No two rooms compare as equal: names that are
+ * equal in lower case have the same key, which is unique.
+ */
+export function listRooms(db: DatabaseSync): Room[] {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM rooms`)
+    .all()
+    .map(toRoom)
+    .map((room) => ({ room, key: room.name.toLowerCase() }))
+    .sort((a, b) => (a.key < b.key ? -1 : 1))
+    .map(({ room }) => room);
+}
