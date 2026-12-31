@@ -1,0 +1,17 @@
+{
+  "feature": "authentication",
+  "lockedAt": "2026-12-31T14:51:46.124Z",
+  "files": {
+    "docs/features/authentication/spec.md": "37f40d9fd98c4d1292e9f61685bd38304de8f87d480e38914d0bd0d22212ddc6",
+    "test/acceptance/authentication/create-account.test.ts": "ce28c9d75dcd9a0f3bc6b5130a476ac9fba241ac44765cc66d307b210a32f7d2",
+    "test/acceptance/authentication/wrong-account.test.ts": "4b0f57057a43ee56af9e9565a34f567dfe594a6c8b6beabd8da36d7748e3c203",
+    "test/acceptance/authentication/email-taken.test.ts": "88621b295a17b6c08bd5a52a4505b66ab7e721d7cd8125321cf64d33e46087e8",
+    "test/acceptance/authentication/password-unreadable.test.ts": "9b27f41ff740763e130ee7933d857bbb6c879556179fcb386ccf8c88bf77795d",
+    "test/acceptance/authentication/sign-in.test.ts": "0a068527ef4b942746173845505174a4a45eecd5bd7d8389c2ac60c2501810f8",
+    "test/acceptance/authentication/sign-in-refused.test.ts": "7d2896e88f88f98de835ce762d93acb8ef8a35587057380ff50db798dca9734c",
+    "test/acceptance/authentication/who-am-i.test.ts": "4fe7b6a952c4fdedc9fe0377abf9fad4e046aaf4e961a3b97c7aa58390a26fc1",
+    "test/acceptance/authentication/session-ends.test.ts": "be363fe1e707df348349670c3d3294ffbfeadacaf68c715b1ebd037f7c934c9e",
+    "test/acceptance/authentication/sign-out.test.ts": "52f111e8bc3e96a5cdcd8308b64aaa821b2332345fc80c00510ef86db5baa8ec"
+  },
+  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
+}

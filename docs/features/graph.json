@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "product": "room-booking",
+  "phases": [
+    {
+      "id": "mvp",
+      "title": "Rooms and accounts",
+      "order": 1,
+      "features": ["settings", "rooms", "authentication", "room-search", "announcements"]
+    },
+    {
+      "id": "booking",
+      "title": "Booking a room",
+      "order": 2,
+      "features": ["bookings"]
+    }
+  ],
+  "nodes": {
+    "settings": {
+      "kind": "shared",
+      "priority": 1,
+      "spec": "docs/features/settings/spec.md",
+      "merge_policy": "auto",
+      "areas": ["configuration"],
+      "units": ["opening-hours", "time-zone"]
+    },
+    "rooms": {
+      "kind": "shared",
+      "priority": 2,
+      "spec": "docs/features/rooms/spec.md",
+      "merge_policy": "auto",
+      "areas": ["rooms"],
+      "units": ["registration", "listing"]
+    },
+    "authentication": {
+      "kind": "feature",
+      "priority": 1,
+      "spec": "docs/features/authentication/spec.md",
+      "merge_policy": "manual",
+      "areas": ["identity", "sessions"],
+      "units": ["registration", "login", "session"]
+    },
+    "room-search": {
+      "kind": "feature",
+      "priority": 2,
+      "spec": "docs/features/room-search/spec.md",
+      "merge_policy": "auto",
+      "areas": ["rooms"],
+      "units": ["filtering", "sorting"]
+    },
+    "announcements": {
+      "kind": "feature",
+      "priority": 3,
+      "spec": "docs/features/announcements/spec.md",
+      "merge_policy": "auto",
+      "areas": ["announcements"],
+      "units": ["publishing", "expiry"]
+    },
+    "bookings": {
+      "kind": "feature",
+      "priority": 1,
+      "spec": "docs/features/bookings/spec.md",
+      "merge_policy": "manual",
+      "areas": ["bookings"],
+      "units": ["creation", "conflicts", "cancellation"]
+    }
+  }
+}

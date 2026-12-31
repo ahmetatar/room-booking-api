@@ -42,18 +42,20 @@ Layout:
 - `src/modules/<name>/routes.ts` has a module's routes and the validation of their input. Its default export gets the database and the clock and returns a router. The app finds it by its place: there is no list to add it to.
 - `src/modules/<name>/service.ts` has the logic and its SQL.
 - `src/db/migrations/<number>-<feature>-<what>.sql` has the changes to the schema, run by name, each once. A new one takes the number after the highest there is; two features may take the same number.
-- `src/shared/` has what more than one module uses. `HttpError` there gives an error answer.
+- `src/shared/` has what more than one module uses. `HttpError` there gives an error answer, and `readInput(schema, value)` gives the checked input or answers 400.
 - `test/unit/` has the unit tests. They may use `test/helpers`.
-- `test/acceptance/<feature>/<name>.test.ts` has the AC tests, which no gate runs.
+- `test/acceptance/<feature>/<name>.test.ts` has the AC tests, which no gate runs; godwit runs them.
 
 What the cloud cannot do here: nothing known.
 
 ## Quality policy
 
-- Input is checked with zod in `routes.ts`, before the logic runs.
+- Input is checked with zod in `routes.ts`, through `readInput`, before the logic runs.
+- A limit on characters is zod's `min` and `max`, which count an emoji as one.
 - A `service.ts` uses nothing from Express.
 - Every value in an SQL statement is a parameter, never put together with the text of the statement.
 - A rule about the data that must hold for requests at the same time is held by the database (a constraint or a transaction), not by a check in TypeScript before a write.
 - A migration that was merged is never changed.
 - The time comes from the `now` a module is given, never from `Date.now()`, `new Date()` without a value, or SQLite.
+- A request that Express cannot read is answered before any module sees it, also when nobody is signed in: 400 for a body that is not JSON or a path that cannot be decoded, 413 for a body above 100 KB, 415 for an unknown charset.
 - Every error answer is `{ "error": "<text>" }`, and never shows a stack trace or SQL.
