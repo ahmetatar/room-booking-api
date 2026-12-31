@@ -44,3 +44,15 @@ export function addBooking(db: DatabaseSync, userId: number, { roomId, startsAt,
 export function listBookings(db: DatabaseSync, userId: number): Booking[] {
   return db.prepare(`SELECT ${COLUMNS} FROM bookings WHERE user_id = ? ORDER BY starts_at, id`).all(userId).map(toBooking);
 }
+
+export type Cancellation = 'cancelled' | 'started' | 'unknown';
+
+/**
+ * Cancels a booking of the user that starts after `now`, by deleting it: its time is free, and AUTOINCREMENT keeps its id
+ * from being given again. 'unknown' stands for every id that is no booking of the user, whether or not someone else has it.
+ */
+export function cancelBooking(db: DatabaseSync, userId: number, id: number, now: Date): Cancellation {
+  const deleted = db.prepare('DELETE FROM bookings WHERE id = ? AND user_id = ? AND starts_at > ?').run(id, userId, now.toISOString());
+  if (deleted.changes) return 'cancelled';
+  return db.prepare('SELECT 1 FROM bookings WHERE id = ? AND user_id = ?').get(id, userId) ? 'started' : 'unknown';
+}

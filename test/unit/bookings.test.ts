@@ -59,3 +59,16 @@ test('a time is taken by its moments, however its offset is written', async (t) 
   assertError(await book(app, ada, room.id, '2027-01-05T12:59:00+03:00', '2027-01-05T13:59:00+03:00'), 409);
   assertStatus(await book(app, ada, room.id, '2027-01-05T13:00:00+03:00', '2027-01-05T14:00:00+03:00'), 201);
 });
+
+test('only an id of digits cancels a booking, and the newest id is not given again', async (t) => {
+  const app = await startApp({ now: clockAt('2027-01-04T07:00:00.000Z').now });
+  t.after(() => app.stop());
+  const ada = await newUser(app, 'Ada');
+  const room = await addRoom(app, 'Fuji');
+  const make = async () => assertStatus(await book(app, ada, room.id, '2027-01-05T09:00:00Z', '2027-01-05T10:00:00Z'), 201);
+  const cancel = (id: string) => app.send('DELETE', `/bookings/${id}`, undefined, ada.headers);
+  const { id } = await make();
+  for (const wrong of [`${id}.0`, `+${id}`, `0x${id}`, `${id}e0`, `%20${id}`, '9'.repeat(400)]) assertError(await cancel(wrong), 404, wrong);
+  assertStatus(await cancel(String(id)), 204);
+  assert.ok((await make()).id > id);
+});

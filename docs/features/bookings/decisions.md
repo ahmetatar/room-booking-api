@@ -29,3 +29,9 @@
 - **Decision:** a booking is written by one `INSERT ... SELECT ... WHERE NOT EXISTS`; when no row comes back, the time is taken. Whatever later frees a time has to be left out by that `NOT EXISTS`.
 - **Reason:** SQLite runs one writing statement at a time, so nothing can be booked between the look and the write, and no migration is needed.
 - **Rejected:** a trigger on the table, which would also need its error told apart from others; a check in TypeScript before the write, which the quality policy rules out.
+
+## A cancelled booking is deleted
+
+- **Decision:** `DELETE /bookings/:id` removes the row.
+- **Reason:** nothing shows a cancelled booking, it answers like an unknown id, and `AUTOINCREMENT` keeps its id from being given again. The `NOT EXISTS` of the insert needs no change.
+- **Rejected:** a `cancelled_at` column, which every query of the table would have to leave out.
