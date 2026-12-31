@@ -1,0 +1,28 @@
+{
+  "kind": "verdicts",
+  "commit": "d032b56155fc0b7f5862a0059776bf458fb4e4b7",
+  "lock": "7ec6e23baae9e0d94d710a60b67ece3574ebd27941fd0ee3f4059ea2edcd09b3",
+  "units": [
+    "publishing"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Published 66 announcements over HTTP, 60 of them at once and 8 sharing a millisecond with another; each gave 201 with its publishing time and trimmed text. The list was newest first with the higher id first on a tie, and identical after a SIGTERM restart and after a SIGKILL restart.",
+      "commit": "d032b56155fc0b7f5862a0059776bf458fb4e4b7"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Missing, null, number, array, empty and whitespace-only fields, 101 and 2001 characters (also as emoji), unknown fields such as id and publishedAt, a non-object body and broken JSON each gave 400 with an error text. The list was still empty afterwards; exactly 100 and 2000 characters gave 201.",
+      "commit": "d032b56155fc0b7f5862a0059776bf458fb4e4b7"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "Until the expiry unit is built, any expiresAt, also null, is answered with 400 as an unrecognized key. The spec allows null, so the expiry unit has to accept it.",
+    "The hour between announcements was not waited for: the running product uses the real clock, so order was checked on publishing times milliseconds apart."
+  ],
+  "at": "2026-12-31T21:39:17.015Z"
+}
