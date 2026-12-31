@@ -1,0 +1,57 @@
+{
+  "kind": "verdicts",
+  "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53",
+  "lock": "1b157a38786455c3c539504e868f13e43aa3d988973a1d717df35ab03bc311bd",
+  "units": [
+    "opening-hours",
+    "time-zone"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "On a new database GET /settings gave 200 with 08:00 and 18:00, also after an empty PATCH. A database put back to the schema before the new migration kept its changed hours when upgraded.",
+      "reach": "GET /settings now also selects time_zone, which a new migration adds to the settings table.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "PATCH to 06:10 and 24:00, then closesAt 20:15, each gave 200 with the current hours; after SIGTERM to the server and a new start on the same file GET gave 06:10 to 20:15.",
+      "reach": "The UPDATE that stores the hours and the SELECT that reads them back were both changed.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "1500 random changes, together or one field alone, with equal and one-minute-apart times among them, all gave the expected 200 or 400 and stored state. In 150 rounds of conflicting concurrent PATCHes exactly one of the two was accepted.",
+      "reach": "The UPDATE whose CHECK refuses hours out of order now has a third column and parameter.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "Trailing newline, spaces, seconds, Arabic digits, null, closesAt 00:00 and 25:00, a number, a right time beside a wrong one, and unknown fields each gave 400 with an error text; the hours were still 08:00 to 18:00.",
+      "reach": "The zod object that checks the times and unknown fields got a new field.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "The time zone was UTC on a new database; Asia/Calcutta gave 200 twice with the hours unchanged and was still there after a restart. Changing only the zone to America/New_York and back to UTC also left the hours alone.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "With opensAt 09:00, 23 wrong zones (among them utc, 'UTC ', Etc/UTC, GMT, -05:00, EUROPE/ISTANBUL, Asia/Kolkata, null, numbers, arrays, __proto__) each gave 400, and GET still gave 08:00, 18:00 and UTC.",
+      "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "SIGTERM to the `npm start` process, the stop that the brief describes, ended npm but left `node src/server.ts` running on its port here (npm runs it through `sh -c`). SIGTERM to the node process itself stops it cleanly. Not part of an AC.",
+    "A PATCH with content-type application/json and an empty body answers 200 like {}; the spec does not mention it."
+  ],
+  "at": "2026-12-31T20:54:57.683Z"
+}
