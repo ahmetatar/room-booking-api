@@ -51,13 +51,16 @@ export interface RoomFilter {
   equipment?: Equipment[];
 }
 
+export const SORTS = ['name', '-name', 'capacity', '-capacity'] as const;
+export type Sort = (typeof SORTS)[number];
+
 /**
- * The rooms that pass the filter, by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
+ * The rooms that pass the filter, in the order asked for. "By name" is by name in lower case. Sorted here: SQLite orders by UTF-8 bytes, which is not the order of JavaScript's
  * `<` for characters above U+FFFF. No two rooms compare as equal: names that are
  * equal in lower case have the same key, which is unique.
  */
-export function listRooms(db: DatabaseSync, { minCapacity = 1, equipment = [] }: RoomFilter = {}): Room[] {
-  return db
+export function listRooms(db: DatabaseSync, { minCapacity = 1, equipment = [] }: RoomFilter = {}, sort: Sort = 'name'): Room[] {
+  const byName = db
     .prepare(
       `SELECT ${COLUMNS} FROM rooms WHERE capacity >= ?
        AND NOT EXISTS (SELECT 1 FROM json_each(?) AS wanted WHERE wanted.value NOT IN (SELECT value FROM json_each(rooms.equipment)))`,
@@ -67,4 +70,9 @@ export function listRooms(db: DatabaseSync, { minCapacity = 1, equipment = [] }:
     .map((room) => ({ room, key: room.name.toLowerCase() }))
     .sort((a, b) => (a.key < b.key ? -1 : 1))
     .map(({ room }) => room);
+  if (sort === 'name') return byName;
+  if (sort === '-name') return byName.reverse();
+  const direction = sort === 'capacity' ? 1 : -1;
+  // The sort is stable, so rooms of the same capacity stay by name, from the lowest to the highest.
+  return byName.sort((a, b) => direction * (a.capacity - b.capacity));
 }

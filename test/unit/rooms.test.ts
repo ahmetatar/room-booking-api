@@ -68,3 +68,15 @@ test('the filters count however many other parameters come before them', async (
     assertError(await app.send('GET', `/rooms?${query}`), 400, query.slice(-30));
   }
 });
+
+test('the orders by capacity and by name hold for names above U+FFFF, also after many other parameters', async () => {
+  for (const [name, capacity] of [['\uff21', 8], ['😀', 8], ['b', 500], ['C', 1]] as const) {
+    assertStatus(await app.send('POST', '/rooms', { name, capacity }), 201, name);
+  }
+  const orders = { name: ['b', 'C', '😀', '\uff21'], '-name': ['\uff21', '😀', 'C', 'b'], capacity: ['C', '😀', '\uff21', 'b'], '-capacity': ['b', '😀', '\uff21', 'C'] };
+  for (const [sort, names] of Object.entries(orders)) {
+    const { rooms } = assertStatus(await app.send('GET', `/rooms?${'a=1&'.repeat(1000)}sort=${sort}`), 200, sort) as { rooms: { name: string }[] };
+    assert.deepEqual(rooms.map((room) => room.name), names, sort);
+  }
+  for (const query of ['sort', 'sort=%20name', 'sort=name,capacity', 'sort=+capacity']) assertError(await app.send('GET', `/rooms?${query}`), 400, query);
+});
