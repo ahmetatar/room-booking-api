@@ -1,0 +1,95 @@
+{
+  "kind": "verdicts",
+  "commit": "409c749ab1de5d8412c0bc56aba28229bae683d8",
+  "lock": "443138c0eb259bdda3fac8aaa1b43de0b5b5b4aac476a6c77e7338906ed30505",
+  "units": [
+    "creation",
+    "conflicts",
+    "cancellation"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "14:30+05:30 to 05:15-05:00 was answered 201 as 09:00 to 10:15 UTC in the contract's form, and both users' lists were identical after a SIGTERM and restart.",
+      "reach": "The diff rewrites the INSERT that makes the booking of the 201 answer and the null branch before it.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "POST /bookings runs signedIn, readInput(newBooking), findRoom, isWithinOpeningHours and addBooking, and GET runs listBookings; the diff changes none of them, nor the migration or database opening that the restart uses."
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "No header, an ended session, Basic and Token schemes, a malformed Bearer, a changed token and a token in the query all gave 401 with an error, for POST also with a wrong or missing body. The user's list was unchanged; an expired session also got 401.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0",
+      "untouched": "POST and GET /bookings call signedIn as the first line of their handlers, before readInput; those handlers and the authentication module are not in the diff, which adds a separate handler for DELETE only."
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "In Berlin the opening and closing limits in January and July, two days, and local midnight at 24:00 gave 201 and a minute outside 400; bookings stayed the same when the hours changed.",
+      "reach": "Accepted times go through the changed INSERT, which could now refuse them, and bookings kept after a change of hours now block others.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "The hours are decided by isWithinOpeningHours in hours.ts on readSettings, called in the POST handler; neither those files nor that handler is in the diff, and a PATCH of the settings does not reach the new cancelBooking."
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "Eleven wrong bodies gave 400, or 404 for an unknown room, with an error text and an unchanged list; at 09:00:30 a start at 08:59 was 400 and at 09:00 was 201.",
+      "reach": "The refusals come before addBooking, but the accepted start in the running minute goes through the changed INSERT.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "Wrong bookings are refused in the POST handler by the newBooking schema, minute() and findRoom, none of which the diff changes; the added DIGITS constant is read only by the DELETE handler."
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "With hundreds of bookings made out of order each user got only their own, by start then id, and a user's bookings were still listed the day after they were over.",
+      "reach": "The rows that the lists read are now written by the changed INSERT.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "The list comes from listBookings, a SELECT by user_id ordered by starts_at and id, which the diff leaves as it was; rows are removed only by cancelBooking, which only a DELETE request calls and this AC sends none."
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "With 09:00-10:15 UTC taken, one-minute overlaps at both ends, contained, enclosing and equal times, by the same and another user, in another offset and after a restart gave 409 with an error text; touching times, another room and the next day gave 201.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "The 409 comes from the INSERT ... WHERE NOT EXISTS in addBooking, which with its table is unchanged; the new code runs only on a DELETE request, which this AC does not send."
+    },
+    {
+      "id": "AC-07",
+      "verdict": "pass",
+      "reason": "1500 random requests one after another, to the minute, in three rooms over five days and in three offsets, all matched an independent overlap model (622 were 201, the rest 409).",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "Each request goes through the POST handler to the single INSERT ... WHERE NOT EXISTS of addBooking, both unchanged; no DELETE is among the requests, so cancelBooking never removes a row it looks at."
+    },
+    {
+      "id": "AC-08",
+      "verdict": "pass",
+      "reason": "20 rounds of 60 requests at once by two users for two rooms, with overlapping but different starts, gave one 201 per room and otherwise 409, also with two server processes on one file; the two lists together had the 40 bookings.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+      "untouched": "Requests at once are settled by the one writing statement in addBooking and counted through listBookings, both unchanged; the diff opens no transaction and adds statements only to the DELETE path."
+    },
+    {
+      "id": "AC-09",
+      "verdict": "pass",
+      "reason": "20 DELETEs at once for Ada's booking gave one 204 and nineteen 404, and it stayed out of her list after a SIGKILL and restart; Bob then booked an overlapping time (201). A cancelled newest id was not given again after a restart, the old id gave 404 and the newer booking stayed; 20 rounds of cancelling while 6 requests booked the same time never gave two bookings.",
+      "commit": "409c749ab1de5d8412c0bc56aba28229bae683d8"
+    },
+    {
+      "id": "AC-10",
+      "verdict": "pass",
+      "reason": "Bob got 404 'no such booking' for Ada's booking, alone, 20 times at once and with a userId in body and query, the same body as for ids 9999, 0, -1, abc and a 30-digit number; no session or a wrong token got 401, and Ada's list still had the booking.",
+      "commit": "409c749ab1de5d8412c0bc56aba28229bae683d8"
+    },
+    {
+      "id": "AC-11",
+      "verdict": "pass",
+      "reason": "On the real clock, a DELETE sent about 300 ms before the start gave 204, and three at once sent about 5 ms after the start of another booking gave 409, also after a restart. A running and an ended booking gave 409 to Ada and 404 to Bob, and both started ones stayed in the list.",
+      "commit": "409c749ab1de5d8412c0bc56aba28229bae683d8"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "src/modules/bookings/routes.ts checks the id of DELETE with a regular expression instead of zod through readInput. Not counted as a fault: readInput answers 400 where the spec wants 404 for such an id, and GET /rooms/:id already does the same."
+  ],
+  "at": "2026-12-31T22:18:14.138Z"
+}
