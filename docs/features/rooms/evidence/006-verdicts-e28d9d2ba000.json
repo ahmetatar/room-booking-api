@@ -1,0 +1,62 @@
+{
+  "kind": "verdicts",
+  "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8",
+  "lock": "2b90e5d3cad41221bb2ee1addc540ac293f06e5a0c6eafb948058ca577008bd0",
+  "units": [
+    "registration",
+    "listing"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Added 51 rooms, with and without equipment; each POST gave 201 with the right values, and each read by id equalled its entry in the list. After stopping and starting the server on the same file the whole list was identical.",
+      "reach": "The diff changes the key that addRoom writes in the INSERT every added room goes through.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "18 wrong bodies (missing, null or wrong-typed fields, 501, 500.5, 61 characters, whitespace only, unknown field, array, string) and broken JSON each gave 400 with an error; the list stayed empty and the name used in them then gave 201.",
+      "reach": "That the name is free afterwards runs through addRoom, whose key changed.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Variants of TOPLANTI ODASI, İzmir, diyarbakır, a decomposed Çağrı, Ünlü, Greek, Cyrillic, Hangul and Ệ in case, the four i letters, combining marks and outer spaces all gave 409 with an error, also after a restart. Unlu, Cagri, lzmir, Αθηνα and Ẹ gave 201.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "/rooms/1 gave 200; 999, 0, -1, +1, 01x, 1.0, 1%00, a 23-digit id, abc, 1e0, %20 and an Arabic digit each gave 404 with an error.",
+      "reach": "The room it reads is added through the changed addRoom.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "Ten simultaneous requests for Fuji, split over two server processes on one database file, gave one 201 and nine 409. 19 more rounds mixing Fuji, FUJI, FUJİ, fuji and Fujı gave the same result each time.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "An empty database gave 200 with an empty list; then all 51 rooms were listed whole and strictly ascending by toLowerCase() with <, with a query parameter ignored.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    },
+    {
+      "id": "AC-07",
+      "verdict": "pass",
+      "reason": "Names with İ, ı, decomposed and unordered marks, a ligature, a joined emoji and U+0000 were answered character for character as sent by POST and by the read by id, only without outer spaces; the list had the same names.",
+      "commit": "e28d9d2ba0004d38b48aa3dac285500a869779d8"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "001-rooms-create.sql was edited (a comment only). It is not on origin/main, so the rule on merged migrations is not broken.",
+    "As decisions.md says, a database filled by an earlier build of this branch keeps its old name keys, so a variant with ı, İ or combining marks could be added there a second time. This was not run; it matters only if such a database is kept."
+  ],
+  "at": "2026-12-31T21:12:19.047Z"
+}
