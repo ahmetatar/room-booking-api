@@ -1,13 +1,21 @@
 {
   "feature": "rooms",
-  "lockedAt": "2026-12-31T14:51:45.995Z",
+  "lockedAt": "2026-12-31T21:10:14.061Z",
   "files": {
-    "docs/features/rooms/spec.md": "53ac53e7ff3c7663094814cf4266d5cbefc01883053498168e2d5b4233892ad4",
+    "docs/features/rooms/spec.md": "5fe0128ca505603422cfb560255bc217a19832fb9024e60b3bf7a080a82de2d4",
     "test/acceptance/rooms/add-room.test.ts": "721325b51ab0fe3560930c70192fde3fcb1b9f0560c4b89fb1f35dae28b9ae7c",
     "test/acceptance/rooms/wrong-room.test.ts": "9f984fdd3f564c9fe1d3a20f7fa1eb3de99b773bfc7d665acc5f75f33fe9fa4a",
-    "test/acceptance/rooms/name-taken.test.ts": "09babbffd2c463bc0f19129af6790163df53025813475baa5d5c71b5c5d3bfa7",
+    "test/acceptance/rooms/name-taken.test.ts": "d5439bd2d3696821a38733bcfbd9383587fa5ecd572316d10fcd1bdbd8c1309b",
     "test/acceptance/rooms/unknown-room.test.ts": "c0120d6aca08fb95aa11af7f8a601023d4d499c1331a30e470e7ff86fb60c974",
-    "test/acceptance/rooms/list-rooms.test.ts": "36637d0b24d52b755652c63d890f5cf062065f4b706d309a49f6d0a68c344ae8"
+    "test/acceptance/rooms/list-rooms.test.ts": "08b216ed5effb8d9c4930f38a2e6e3cb6af17887b579f278a132da178e61f0ef",
+    "test/acceptance/rooms/name-as-sent.test.ts": "6b73832ea579d14c7d642469434f0721a9c25a45f43e5487cb3c5ea56b7b27da"
   },
-  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
+  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928",
+  "change": {
+    "from": "307128c77a1e8fa7137d0e0c74e2b2ecee63d7e14b87a2f40306dc821781977c",
+    "asked": [
+      "Oda adları karşılaştırılırken I, İ, ı ve i aynı harf sayılsın: ŞİŞLİ ile şişli, IŞIK ile ışık aynı addır. Birleşik karakterlerle yazılmış Öykü de normal Öykü ile aynı addır. Ad gönderildiği gibi saklansın, listenin sırası değişmesin."
+    ],
+    "files": {}
+  }
 }
