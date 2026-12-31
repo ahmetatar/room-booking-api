@@ -1,4 +1,7 @@
+import assert from 'node:assert/strict';
+import { createHash, scryptSync } from 'node:crypto';
 import { afterEach, beforeEach, test } from 'node:test';
+import { hashPassword, isPassword } from '../../src/modules/authentication/password.ts';
 import { type TestApp, startApp } from '../helpers/app.ts';
 import { assertError, assertStatus } from '../helpers/expect.ts';
 
@@ -31,4 +34,26 @@ test('a field that is missing, not a text or unknown is 400', async () => {
   for (const body of [undefined, [], { password: 'x' }, { ...fields, email: null }, { ...fields, password: ['x'] }, { ...fields, name: 'Ada' }]) {
     assertError(await app.send('POST', '/sessions', body), 400, JSON.stringify(body));
   }
+});
+
+test('U+0000 at the end of a password counts, although HMAC pads a key with zero bytes', async () => {
+  await create('correct horse battery');
+  for (const zeros of [1, 3, 43]) assertError(await signIn('ada@example.com', `correct horse battery${'\u0000'.repeat(zeros)}`), 401);
+});
+
+test('a password that ends in U+0000 is not right without it', async () => {
+  await create('x'.repeat(10) + '\u0000');
+  assertStatus(await signIn('ada@example.com', 'x'.repeat(10) + '\u0000'), 201);
+  for (const wrong of ['x'.repeat(10), 'x'.repeat(10) + '\u0000\u0000']) assertError(await signIn('ada@example.com', wrong), 401);
+});
+
+test('the SHA-256 of a long password, which HMAC uses as its key, is not that password', async () => {
+  // such a digest is seldom valid text, so the stored key is compared with what the digest gives
+  const long = 'y'.repeat(65);
+  const stored = await hashPassword(long);
+  const [, N, r, p, salt, key] = stored.split('$');
+  const digest = createHash('sha256').update(long).digest();
+  const asKey = scryptSync(digest, Buffer.from(salt!, 'base64'), 64, { N: Number(N), r: Number(r), p: Number(p) });
+  assert.notEqual(asKey.toString('base64'), key);
+  assert.equal(await isPassword(long, stored), true);
 });
