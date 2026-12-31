@@ -1,0 +1,40 @@
+{
+  "kind": "verdicts",
+  "commit": "346a07b847e3df316ecad8f3c44b4ebe858883e2",
+  "lock": "792322c8ea1668f010516fb72a44a6ea5d8eab84549e16e4f809547bbd898a5b",
+  "units": [
+    "filtering"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "fail",
+      "reason": "With rooms for 4 and 12, GET /rooms?<1000 times a=1&>minCapacity=8 (about 4 KB) gave 200 with both rooms; expected only the one for 12, since other parameters are ignored. Express's default querystring.parse drops everything after 1000 parameters; with 999 before it, and for every ordinary request tried (limits, leading zero, 400 digits, after a restart), the list was right.",
+      "commit": "346a07b847e3df316ecad8f3c44b4ebe858883e2"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "fail",
+      "reason": "GET /rooms?<1000 times a=1&>equipment=screen gave 200 with a room that has no screen too; expected only the room with a screen. Same cause as AC-01; all combinations of up to three things, in every order and with repeats, were right in ordinary requests.",
+      "commit": "346a07b847e3df316ecad8f3c44b4ebe858883e2"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "fail",
+      "reason": "GET /rooms?<1000 times a=1&>minCapacity=8&equipment=screen gave 200 with every room, so neither filter held; expected only the room for 12 with a screen. Same cause as AC-01; 1914 ordinary requests sent at once over 50 rooms matched an independent calculation, before and after a restart.",
+      "commit": "346a07b847e3df316ecad8f3c44b4ebe858883e2"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "fail",
+      "reason": "After 1000 other parameters, minCapacity=0 and equipment=sofa each gave 200 with every room, and minCapacity=8 with a second minCapacity=9 behind 999 others gave 200; expected 400 for each. Same cause as AC-01; 24 wrong values in ordinary requests all gave 400 with an error text.",
+      "commit": "346a07b847e3df316ecad8f3c44b4ebe858883e2"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "All four fails have one cause and need a request with more than 1000 query parameters, so the practical severity is low: req.query comes from Express's 'simple' parser, node:querystring with its default maxKeys of 1000. A query parser without that limit, set in src/app.ts, would settle all four; so would a limit written in the spec.",
+    "minCapacity[]=8 and equipment[]=sofa are ignored as other parameters, which the spec leaves open."
+  ],
+  "at": "2026-12-31T21:32:20.290Z"
+}
