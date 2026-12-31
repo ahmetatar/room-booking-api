@@ -34,3 +34,18 @@ test('a booking is for whole minutes, also below a millisecond, and ends before 
   const made = assertStatus(await book(app, ada, room.id, '2027-01-05T14:30:00.000+05:30', '2027-01-05T10:00:00Z'), 201);
   assert.equal(made.startsAt, '2027-01-05T09:00:00.000Z');
 });
+
+test('a time that is no date and time is refused with 400, also when the rest of the checks pass it', async (t) => {
+  const app = await startApp({ now: clockAt('2027-01-04T07:00:00.000Z').now });
+  t.after(() => app.stop());
+  const ada = await newUser(app, 'Ada');
+  const room = await addRoom(app, 'Fuji');
+  const right = { start: '2027-03-02T09:00:00Z', end: '2027-03-02T10:00:00Z' };
+  for (const wrong of [
+    '2027-02-29T09:00:00Z', '2027-03-02T09:00:00+0300', '2027-03-02T24:00:00Z', ' 2027-03-02T09:00:00Z', '2027-03-02T09:00:00Z ',
+    'x2027-03-02T09:00:00+03:00', 'T09:00:00Z',
+  ]) {
+    assertError(await book(app, ada, room.id, wrong, right.end), 400, `startsAt ${wrong}`);
+    assertError(await book(app, ada, room.id, right.start, wrong), 400, `endsAt ${wrong}`);
+  }
+});

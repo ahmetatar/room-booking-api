@@ -16,7 +16,7 @@ import { addBooking, listBookings } from './service.ts';
  */
 const minute = () =>
   z.iso
-    .datetime({ offset: true })
+    .datetime({ offset: true, abort: true })
     .refine((value) => /T\d\d:\d\d:00(\.0+)?(Z|[+-])/.test(value), { message: 'must be a whole minute', abort: true })
     .transform((value) => new Date(value))
     .refine((value) => value.getUTCFullYear() <= 9999, { message: 'must be before the year 10000', abort: true });
