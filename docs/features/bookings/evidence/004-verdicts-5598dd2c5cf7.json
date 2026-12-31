@@ -1,0 +1,47 @@
+{
+  "kind": "verdicts",
+  "commit": "5598dd2c5cf76df6c5bfd646945b2406c76708e4",
+  "lock": "443138c0eb259bdda3fac8aaa1b43de0b5b5b4aac476a6c77e7338906ed30505",
+  "units": [
+    "creation"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Booked 2028-02-29T00:30:00.000000000-05:30 and a +14:00 time across a date: both 201 in the contract's UTC form. GET /bookings was identical before and after a restart on the same file.",
+      "reach": "Its POST parses startsAt and endsAt with the changed minute().",
+      "commit": "5598dd2c5cf76df6c5bfd646945b2406c76708e4"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "No header, an ended session, Basic and Token schemes, a malformed Bearer, a changed token and a token in the query all gave 401 with an error, for POST also with a wrong or missing body. The user's list was unchanged; an expired session also got 401.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0",
+      "untouched": "POST and GET /bookings call signedIn first, which throws the 401 from the Authorization header and the sessions table before newBooking(), and so the changed minute(), is built or run; GET never uses it."
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "America/New_York 09:30-17:15 on the days around the March clock change, two days, and closing at 24:00 in summer and winter: 201 within the hours, 400 a minute outside. The bookings stayed the same after the hours changed.",
+      "reach": "Its times pass through the changed minute() before the hours are checked.",
+      "commit": "5598dd2c5cf76df6c5bfd646945b2406c76708e4"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "On the running server, over 40 malformed times (2027-02-29, +0300, T24:00:00Z, leading space, T09:00:00ZT10:00:00Z, non-strings), each as startsAt, as endsAt and as both, gave 400 with an error, as did wrong roomIds, bodies and extra fields; rooms 99, 0 and -1 gave 404. The list stayed empty, and at 09:00:59.999 a start at 09:00 was 201 and at 08:59 400.",
+      "commit": "5598dd2c5cf76df6c5bfd646945b2406c76708e4"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "Two users booked six times at once, out of order: each list had only that user's bookings, by startsAt. With the clock moved past them, one user's three bookings were all still listed.",
+      "reach": "The bookings it lists are made by POST, which goes through the changed minute().",
+      "commit": "5598dd2c5cf76df6c5bfd646945b2406c76708e4"
+    }
+  ],
+  "faults": [],
+  "notes": [],
+  "at": "2026-12-31T22:12:51.787Z"
+}

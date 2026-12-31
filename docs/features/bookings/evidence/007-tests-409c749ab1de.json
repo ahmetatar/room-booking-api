@@ -1,0 +1,140 @@
+{
+  "kind": "tests",
+  "commit": "409c749ab1de5d8412c0bc56aba28229bae683d8",
+  "lock": "443138c0eb259bdda3fac8aaa1b43de0b5b5b4aac476a6c77e7338906ed30505",
+  "units": [
+    "creation",
+    "conflicts",
+    "cancellation"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/book.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/signed-in.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/opening-hours.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/wrong-booking.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/own-bookings.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/time-taken.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/never-overlap.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/at-once.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/cancel.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/not-yours.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/bookings/started.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2026-12-31T22:16:11.943Z"
+}
