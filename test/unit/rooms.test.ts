@@ -38,3 +38,13 @@ test("the list follows JavaScript's order, also above U+FFFF, and ignores query 
   const { rooms } = assertStatus(await app.send('GET', '/rooms?sort=capacity&minCapacity=100'), 200) as { rooms: { name: string }[] };
   assert.deepEqual(rooms.map((room) => room.name), ['a\u0000B', 'a\u0000c', 'b', '😀', '\uff21']);
 });
+
+test('a name is compared by the steps of the spec, and no further', async () => {
+  // Capital I with a dot becomes i and U+0307, also when the two were sent apart.
+  for (const [first, second] of [['I\u0307zmir', 'izmir'], ['ırmak', 'I\u0307RMAK'], ['Ì', 'i\u0300'], ['Å', 'a\u030a']] as const) {
+    assertStatus(await add(first), 201, first);
+    assertError(await add(second), 409, second);
+  }
+  // The dot goes only from an i, and other marks and look-alike forms stay apart.
+  for (const name of ['z', 'ż', 'Cagri', 'Çağrı', 'fi', 'ﬁ']) assertStatus(await add(name), 201, name);
+});
