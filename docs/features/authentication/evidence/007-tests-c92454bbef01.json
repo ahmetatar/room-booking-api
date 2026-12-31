@@ -1,0 +1,120 @@
+{
+  "kind": "tests",
+  "commit": "c92454bbef01d5545571699d2cb14376095ac1bd",
+  "lock": "40e21d9db70a52a72b07e36d444e855ea315d4edf82374d2550694716571ffe7",
+  "units": [
+    "registration",
+    "login",
+    "session"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/create-account.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/wrong-account.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/email-taken.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/password-unreadable.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/sign-in.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/sign-in-refused.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/who-am-i.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/session-ends.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/authentication/sign-out.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2026-12-31T21:28:22.524Z"
+}
