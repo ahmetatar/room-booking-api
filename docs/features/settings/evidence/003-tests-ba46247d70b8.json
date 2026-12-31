@@ -1,0 +1,89 @@
+{
+  "kind": "tests",
+  "commit": "ba46247d70b89bfc1f0220ccca377f243b11ea53",
+  "lock": "1b157a38786455c3c539504e868f13e43aa3d988973a1d717df35ab03bc311bd",
+  "units": [
+    "opening-hours",
+    "time-zone"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/default-hours.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/change-hours.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/hours-in-order.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/wrong-times.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/time-zone.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/settings/wrong-time-zone.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2026-12-31T20:53:49.135Z"
+}
