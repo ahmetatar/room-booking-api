@@ -1,0 +1,46 @@
+{
+  "kind": "verdicts",
+  "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431",
+  "lock": "307128c77a1e8fa7137d0e0c74e2b2ecee63d7e14b87a2f40306dc821781977c",
+  "units": [
+    "registration"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Added rooms with 60-character, padded and non-Latin names, capacities 1 and 500, all equipment with a duplicate and an empty list: each gave 201, and GET by id gave the identical room before and after a restart.",
+      "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Sent 26 wrong bodies (missing fields, null, wrong types, -1, 500.0001, 61 emoji, equipment null, a string or `Screen`, an extra id, arrays, broken JSON, no JSON type): each gave 400 with an error text, and the name W was then added with 201.",
+      "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "ÖYKÜ and a tab/no-break-space padded öykü gave 409 after Öykü, as did case variants in Greek and Cyrillic and FUJI for a room added before a restart; Öykü 2 and Oyku gave 201.",
+      "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "/rooms/1 gave 200; an empty database, 0, 999, -1, +1, 1abc, 1%0A, a 400-digit number, Arabic digits, NaN and an SQL fragment all gave 404 with an error text.",
+      "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "Ten parallel POSTs for Fuji, half of them padded with spaces, gave one 201 and nine 409, and the same again for İzmir; the UNIQUE constraint on name_key with ON CONFLICT DO NOTHING decides it.",
+      "commit": "f197c6551107dd8e8cf417db52ea17f2ec220431"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "ŞİŞLİ and şişli are accepted as two rooms, because JavaScript's toLowerCase() turns İ into i plus a combining dot. This follows the spec's rule to the letter, but may surprise Turkish users, so the spec's owner may want to decide on it.",
+    "/rooms/01 reads room 1; the spec allows any decimal digits and does not mention leading zeros."
+  ],
+  "at": "2026-12-31T20:57:58.380Z"
+}
