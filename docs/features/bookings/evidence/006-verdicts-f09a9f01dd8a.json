@@ -1,0 +1,69 @@
+{
+  "kind": "verdicts",
+  "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e",
+  "lock": "443138c0eb259bdda3fac8aaa1b43de0b5b5b4aac476a6c77e7338906ed30505",
+  "units": [
+    "creation",
+    "conflicts"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "14:30+05:30 to 05:15-05:00 was answered 201 as 09:00 to 10:15 UTC in the contract's form, and both users' lists were identical after a SIGTERM and restart.",
+      "reach": "The diff rewrites the INSERT that makes the booking of the 201 answer and the null branch before it.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "No header, an ended session, Basic and Token schemes, a malformed Bearer, a changed token and a token in the query all gave 401 with an error, for POST also with a wrong or missing body. The user's list was unchanged; an expired session also got 401.",
+      "commit": "6f784ca3c785d8bf3d5c345dfc7310f019c055f0",
+      "untouched": "POST and GET /bookings call signedIn first, which throws the 401 before readInput and before the changed addBooking call; signedIn, userOfSession and answerError are not in the diff."
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "In Berlin the opening and closing limits in January and July, two days, and local midnight at 24:00 gave 201 and a minute outside 400; bookings stayed the same when the hours changed.",
+      "reach": "Accepted times go through the changed INSERT, which could now refuse them, and bookings kept after a change of hours now block others.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "Eleven wrong bodies gave 400, or 404 for an unknown room, with an error text and an unchanged list; at 09:00:30 a start at 08:59 was 400 and at 09:00 was 201.",
+      "reach": "The refusals come before addBooking, but the accepted start in the running minute goes through the changed INSERT.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "With hundreds of bookings made out of order each user got only their own, by start then id, and a user's bookings were still listed the day after they were over.",
+      "reach": "The rows that the lists read are now written by the changed INSERT.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "With 09:00-10:15 UTC taken, one-minute overlaps at both ends, contained, enclosing and equal times, by the same and another user, in another offset and after a restart gave 409 with an error text; touching times, another room and the next day gave 201.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-07",
+      "verdict": "pass",
+      "reason": "1500 random requests one after another, to the minute, in three rooms over five days and in three offsets, all matched an independent overlap model (622 were 201, the rest 409).",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    },
+    {
+      "id": "AC-08",
+      "verdict": "pass",
+      "reason": "20 rounds of 60 requests at once by two users for two rooms, with overlapping but different starts, gave one 201 per room and otherwise 409, also with two server processes on one file; the two lists together had the 40 bookings.",
+      "commit": "f09a9f01dd8a024afdc08b7d1190d6ad1229f60e"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "bookings has no index on room_id, so the NOT EXISTS of each booking reads the whole table; no limit in the spec is touched by this."
+  ],
+  "at": "2026-12-31T22:15:06.961Z"
+}
