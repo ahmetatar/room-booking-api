@@ -39,7 +39,7 @@ jobs:
 
       # an exact version, never a branch
       - name: godwit check
-        run: npx --yes github:ahmetatar/godwit#v0.5.0 check --head "$HEAD" --branch "$BRANCH" --part "$PART" --wait 300
+        run: npx --yes github:ahmetatar/godwit#v0.5.1 check --head "$HEAD" --branch "$BRANCH" --part "$PART" --wait 300
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}

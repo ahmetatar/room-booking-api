@@ -1,5 +1,18 @@
 # Architecture
 
+## Stack
+
+- **Runtime:** Node 22.18 or newer; CI runs 26.
+- **Language:** TypeScript 6, which Node runs as it is; `tsc` only checks the types.
+- **HTTP:** Express 5.
+- **Validation:** zod 4.
+- **Data:** SQLite through `node:sqlite`, with SQL written by hand.
+- **Tests:** `node:test` and `node:assert`; fast-check 5 for property tests.
+- **Lint:** ESLint 10 with typescript-eslint.
+- **Packages:** npm, with `package-lock.json` committed. Exact versions are there.
+- **Never added:** an ORM, a query builder, a bundler, ts-node, tsx, nodemon or another test runner.
+- Any other new package needs a reason that Node cannot meet, written in the feature's `decisions.md`.
+
 ## Checks
 
 - **Base:** `main`
@@ -13,7 +26,7 @@
 
 ## Product
 
-An HTTP API on Node with no UI. Node runs the TypeScript as it is, so there is no build step. The data is in one SQLite file.
+An HTTP API with no UI and no build step. The data is in one SQLite file.
 
 - Install: `npm ci`, once in a fresh checkout.
 - Start: `PORT=4000 DATABASE_PATH=/tmp/rooms-check/rooms.db npm start`. The folder is made when it is missing; every variable is in `.env.example`.
@@ -44,4 +57,3 @@ What the cloud cannot do here: nothing known.
 - A migration that was merged is never changed.
 - The time comes from the `now` a module is given, never from `Date.now()`, `new Date()` without a value, or SQLite.
 - Every error answer is `{ "error": "<text>" }`, and never shows a stack trace or SQL.
-- No new package without a need that Node cannot meet; the reason is in the feature's `decisions.md`. Never an ORM, a bundler, ts-node or another test runner.
