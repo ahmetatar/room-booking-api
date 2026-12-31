@@ -1,0 +1,82 @@
+{
+  "kind": "verdicts",
+  "commit": "c92454bbef01d5545571699d2cb14376095ac1bd",
+  "lock": "40e21d9db70a52a72b07e36d444e855ea315d4edf82374d2550694716571ffe7",
+  "units": [
+    "registration",
+    "login",
+    "session"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "A tab, newline and capitals around ada@example.com and a spaced name with an emoji gave 201 with exactly id, ada@example.com and the trimmed name; a name of 60 emoji gave 201 too.",
+      "reach": "POST /users stores the user through hashPassword, whose scrypt input the diff changes.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "POST /users runs express.json, readInput with newUser, hashPassword, addUser and toUser; the diff changes none of these and only adds GET /me and DELETE /sessions/current, which match other methods and paths."
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "14 wrong bodies (missing, null or number fields, a name of 61, passwords of 9 and 129 emoji, an email above 254, an array, an extra id and others) each gave 400 with an error; the same email then gave 201.",
+      "reach": "The right account created after the refusals goes through the changed hashPassword.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "Wrong input is refused by the newUser schema in readInput and answered by answerError, before addUser; the diff leaves the schema, readInput and answerError as they were."
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "aDa@eXample.com gave 409 and ada3@example.com 201; 30 requests at once for one new address in different letters gave one 201 and 29 times 409.",
+      "reach": "addUser awaits the changed hashPassword before the insert that decides who gets the email.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "The 409 comes from the lower-casing in newUser and from ON CONFLICT on the UNIQUE email in addUser; the diff changes neither that code nor any migration."
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "With pairs of accounts sharing passwords of 64, 65 and 128 characters, with U+0000 and non-ASCII, none was in the database, WAL or shm file as UTF-8, UTF-16, base64, hex or bare SHA-256; all 20 users had different salts and keys.",
+      "reach": "The diff changes what goes into scrypt, and so the stored hash.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "What is stored for an account comes from hashPassword in password.ts and the INSERT in addUser, both unchanged; the added code only reads users and deletes from sessions, and writes no new value."
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "After a restart, 8 accounts, also with long, U+0000 and non-ASCII passwords, each signed in twice at once with 201, expiresAt 12 hours later and different tokens of 43 characters; no database file held a token as text, base64 or hex, or its raw bytes.",
+      "reach": "Sign-in checks the password through the changed derive.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "POST /sessions runs the credentials schema, isPassword and startSession, which makes the token and expiresAt and stores the hash; none is changed, and the added userOfSession and endSession run only for the two new routes and store nothing."
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "22 wrong pairs (empty, U+0000 added or left out, 90000 characters, half a surrogate, cut-off long passwords, another user's password, SQL text and others) and 20 at once all gave 401 with the same body; a known and an unknown email took about 52 ms each.",
+      "commit": "a8e6ed2f93ad3e0a848f4771a6f8d0bc79df0b62",
+      "untouched": "The 401 and 400 come from the credentials schema, isPassword with its NOBODY hash and the HttpError in the POST /sessions handler; the diff changes none of them, and signedIn is not called there."
+    },
+    {
+      "id": "AC-07",
+      "verdict": "pass",
+      "reason": "On the running server Ada, Bob and a user with U+0000 in the name each got exactly their own account, also in 60 requests at once. 14 bad or missing headers (one character changed, cut, lower-cased, quoted, doubled, Basic, SQL text, 8000 characters) and a token in the query each gave 401 with an error text.",
+      "commit": "c92454bbef01d5545571699d2cb14376095ac1bd"
+    },
+    {
+      "id": "AC-08",
+      "verdict": "pass",
+      "reason": "With the server's clock set from outside, sessions begun before a new year, a leap day and a DST change gave 200 at 6 hours, 1 s and 1 ms before 12 hours, also after heavy use and a restart. At exactly 12 hours and later both the used and an unused session gave 401, while a later session still held.",
+      "commit": "c92454bbef01d5545571699d2cb14376095ac1bd"
+    },
+    {
+      "id": "AC-09",
+      "verdict": "pass",
+      "reason": "Five sign-outs at once of one of several sessions gave one 204 and four 401, and that token then gave 401 while the user's other sessions and Bob's gave 200. After SIGKILL and a restart on the same file the ended sessions still gave 401 and the others 200.",
+      "commit": "c92454bbef01d5545571699d2cb14376095ac1bd"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "Ended sessions that nobody signs out of stay in the sessions table for good; the spec does not ask for their removal."
+  ],
+  "at": "2026-12-31T21:29:12.203Z"
+}
