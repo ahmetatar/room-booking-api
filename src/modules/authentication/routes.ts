@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { HttpError } from '../../shared/errors.ts';
 import { readInput } from '../../shared/input.ts';
 import type { ModuleContext } from '../load.ts';
-import { addUser, startSession } from './service.ts';
+import { addUser, endSession, startSession } from './service.ts';
+import { signedIn } from './signed-in.ts';
 
 /** Half of a surrogate pair is no character: it could not be stored or hashed as it was sent. */
 const text = () => z.string().refine((value) => value.isWellFormed(), 'not valid Unicode');
@@ -35,6 +36,13 @@ export default function authenticationRoutes({ db, now }: ModuleContext) {
     const session = await startSession(db, now, readInput(credentials, req.body));
     if (!session) throw new HttpError(401, 'wrong email or password');
     res.status(201).json(session);
+  });
+  router.get('/me', (req, res) => {
+    res.json(signedIn({ db, now }, req).user);
+  });
+  router.delete('/sessions/current', (req, res) => {
+    endSession(db, signedIn({ db, now }, req).token);
+    res.status(204).end();
   });
   return router;
 }

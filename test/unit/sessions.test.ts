@@ -57,3 +57,13 @@ test('the SHA-256 of a long password, which HMAC uses as its key, is not that pa
   assert.notEqual(asKey.toString('base64'), key);
   assert.equal(await isPassword(long, stored), true);
 });
+
+test('the scheme Bearer is read in any case, and nothing else than one token after it', async () => {
+  await create('x'.repeat(10));
+  const { token } = assertStatus(await signIn('ada@example.com', 'x'.repeat(10)), 201);
+  const me = (authorization: string) => app.send('GET', '/me', undefined, { authorization });
+  for (const scheme of ['Bearer', 'bearer', 'BEARER']) assertStatus(await me(`${scheme} ${token}`), 200, scheme);
+  for (const wrong of [`Basic ${token}`, `Bearer${token}`, `Bearer ${token} x`, `Bearer ${token}, Bearer ${token}`, 'Bearer', token]) {
+    assertError(await me(wrong), 401, wrong);
+  }
+});

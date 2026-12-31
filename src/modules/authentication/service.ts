@@ -43,3 +43,15 @@ export async function startSession(db: DatabaseSync, now: () => Date, { email, p
   db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(hashToken(token), user!.id as number, expiresAt);
   return { token, expiresAt };
 }
+
+/** The user of the session with this token, or undefined when no session that holds has it. */
+export function userOfSession(db: DatabaseSync, now: () => Date, token: string): User | undefined {
+  const row = db
+    .prepare(`SELECT ${COLUMNS} FROM users WHERE id = (SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?)`)
+    .get(hashToken(token), now().toISOString());
+  return row && toUser(row);
+}
+
+export function endSession(db: DatabaseSync, token: string): void {
+  db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+}
