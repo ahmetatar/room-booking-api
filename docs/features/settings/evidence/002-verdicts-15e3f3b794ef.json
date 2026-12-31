@@ -1,0 +1,39 @@
+{
+  "kind": "verdicts",
+  "commit": "15e3f3b794ef5268185db88c4c3a5a490b188bb8",
+  "lock": "1b157a38786455c3c539504e868f13e43aa3d988973a1d717df35ab03bc311bd",
+  "units": [
+    "opening-hours"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "On a new database file GET /settings answered 200 with 08:00 and 18:00, twice, and again after a real restart without any change.",
+      "commit": "15e3f3b794ef5268185db88c4c3a5a490b188bb8"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Set 06:15 to 24:00, then only closesAt 21:45: each PATCH gave 200 with the hours as they are now, and GET gave the last hours before and after restarts with a new server pid, also after SIGKILL.",
+      "commit": "15e3f3b794ef5268185db88c4c3a5a490b188bb8"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Equal and reversed hours, sent together or singly, gave 400 and the hours stayed; one-minute gaps, 00:00-00:01 and 23:59-24:00 gave 200. In 30 pairs of conflicting simultaneous PATCHes exactly one was accepted each time and the hours stayed in order.",
+      "commit": "15e3f3b794ef5268185db88c4c3a5a490b188bb8"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "About 50 wrong values (spaces, newline, seconds, non-ASCII digits, null, arrays, closesAt 00:00, one good field with one bad, unknown and differently cased fields) each gave 400 with an error text, and GET still gave 08:00 to 18:00.",
+      "commit": "15e3f3b794ef5268185db88c4c3a5a490b188bb8"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "The run guide says to stop with SIGTERM to the `npm start` process. Here (Node 22.24, npm running the script through `sh -c`) that ended npm and sh but left `node src/server.ts` running on the port, so a following start failed with EADDRINUSE. SIGTERM to the node process itself stops it cleanly. This is outside the diff of this feature, but a restart check that follows the guide can silently talk to the old process."
+  ],
+  "at": "2026-12-31T20:52:59.389Z"
+}
