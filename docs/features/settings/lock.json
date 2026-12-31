@@ -1,0 +1,14 @@
+{
+  "feature": "settings",
+  "lockedAt": "2026-12-31T14:16:02.351Z",
+  "files": {
+    "docs/features/settings/spec.md": "ef3fcc6d09ed7ab982123ca8b2a1b629c52546822b3ee4e5e09e32af70736eb3",
+    "test/acceptance/settings/default-hours.test.ts": "df70078721a7c363e521322cec6b48610fba95ba69cd1ff0e2428213c0c151d6",
+    "test/acceptance/settings/change-hours.test.ts": "5a8ab5c399fbce60427679e4834afdf57e2932c333e3c801a6731a7a814f3bf6",
+    "test/acceptance/settings/hours-in-order.test.ts": "1925137817bdf5bd381c1b76ccdd2815b9244ba5f08f53ac49aa0de30d278abb",
+    "test/acceptance/settings/wrong-times.test.ts": "befc6d20d75dcc29048e17115c4668b1cba65c951c15dbdbd7381e0c9e291213",
+    "test/acceptance/settings/time-zone.test.ts": "1bfb6dba31c9ff51a9143a33fcc53ced85495f3a931d25754f4a1afc46365ae8",
+    "test/acceptance/settings/wrong-time-zone.test.ts": "31a8b4e731659047e5bd73ae32a45852853f91b4a25280c881860d31a7a09d93"
+  },
+  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
+}
