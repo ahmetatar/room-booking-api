@@ -9,7 +9,7 @@ test('a wrong filter is refused', async (t) => {
   t.after(() => app.stop());
   await addRoom(app, 'Fuji');
   for (const query of [
-    'minCapacity=0', 'minCapacity=-1', 'minCapacity=2.5', 'minCapacity=', 'minCapacity=many', 'minCapacity=2&minCapacity=3',
+    'minCapacity=0', 'minCapacity=-1', 'minCapacity=2.5', 'minCapacity=', 'minCapacity=many', 'minCapacity=0x1', 'minCapacity=1e1', 'minCapacity=%201', 'minCapacity=2&minCapacity=3',
     'equipment=', 'equipment=sofa', 'equipment=screen,', 'equipment=screen,sofa', 'equipment=screen&equipment=phone',
   ]) assertError(await app.send('GET', `/rooms?${query}`), 400, query);
   assert.deepEqual(await roomNames(app, '?color=blue'), ['Fuji']);

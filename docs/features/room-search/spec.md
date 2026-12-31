@@ -12,7 +12,7 @@ Someone who needs a room for eight people with a screen sees only the rooms that
 ## Contracts
 
 - `GET /rooms` takes the query parameters `minCapacity`, `equipment` and `sort`, in any combination. The answer has the form it has without them.
-- `minCapacity`: a whole number of 1 or more. The list has the rooms with that capacity or more.
+- `minCapacity`: a whole number of 1 or more, as decimal digits only, however many. The list has the rooms with that capacity or more.
 - `equipment`: one or more of `phone`, `screen`, `video`, `whiteboard`, with commas between them. The list has the rooms with all of them.
 - `sort`: `name`, `-name`, `capacity` or `-capacity`; a `-` means from the highest to the lowest. Without it the order is `name`.
 - A wrong value → 400 with `{ "error": "<text>" }`.
@@ -33,7 +33,7 @@ Someone who needs a room for eight people with a screen sees only the rooms that
 - **Unit:** `filtering`
 - **Check:** `test`
 - **Tests:** `test/acceptance/room-search/min-capacity.test.ts`
-- **Example:** of rooms for 4, 8 and 12, `minCapacity=8` gives those for 8 and 12, and `minCapacity=501` none
+- **Example:** of rooms for 4, 8 and 12, `minCapacity=8` gives those for 8 and 12, and `minCapacity=501` and a number of 20 digits none
 
 **Given** rooms for 4, 8 and 12 people
 
@@ -46,7 +46,7 @@ Someone who needs a room for eight people with a screen sees only the rooms that
 - **Unit:** `filtering`
 - **Check:** `test`
 - **Tests:** `test/acceptance/room-search/equipment.test.ts`
-- **Example:** `equipment=screen,phone` gives the room with phone, screen and video, not those with only one of the two
+- **Example:** `equipment=screen,phone` gives the room with phone, screen and video, not those with only one of the two; `equipment=screen,screen` is the same as `screen`
 
 **Given** rooms with different equipment
 
@@ -73,7 +73,7 @@ Someone who needs a room for eight people with a screen sees only the rooms that
 - **Unit:** `filtering`
 - **Check:** `test`
 - **Tests:** `test/acceptance/room-search/wrong-filters.test.ts`
-- **Example:** `minCapacity=0`, `minCapacity=2.5`, `minCapacity=`, `equipment=sofa`, `equipment=screen,` and `minCapacity=2&minCapacity=3` each give 400
+- **Example:** `minCapacity=0`, `minCapacity=2.5`, `minCapacity=0x1`, `minCapacity=`, `equipment=sofa`, `equipment=screen,` and `minCapacity=2&minCapacity=3` each give 400
 
 **Given** one room
 

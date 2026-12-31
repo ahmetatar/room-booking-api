@@ -7,7 +7,7 @@ People have an account and sign in, so that the product knows who is asking.
 ## Scope
 
 - **In:** creating an account, signing in, asking who is signed in, signing out
-- **Out:** forgotten or changed passwords, confirming the email address, changing or deleting an account, limits on failed sign-ins, roles
+- **Out:** forgotten or changed passwords, confirming the email address, changing or deleting an account, limits on failed sign-ins, roles, hiding from someone who signs up that an email has an account
 
 ## Contracts
 
@@ -19,19 +19,23 @@ People have an account and sign in, so that the product knows who is asking.
 - Without a session that holds → 401. Wrong input → 400. An email that is taken → 409. Each with `{ "error": "<text>" }`.
 - `email`: an email address of at most 254 characters. It is kept without spaces at its ends and in lower case.
 - `name`: 1 to 60 characters after spaces at both ends are taken off. `password`: 10 to 128 characters, kept exactly as sent.
+- At sign-in, any text as `email` and `password` that is not right → 401, also one that could not be an email or a password here. 400 is for a field that is missing, not a text or unknown.
+- A password is stored only as its scrypt hash from `node:crypto`, at Node's default cost or more, with a random salt of at least 16 bytes of its own.
+- A token is made of at least 32 random bytes from `node:crypto`. Only its SHA-256 hash is stored.
 - Other modules ask this one who is signed in. There is one place that decides it.
 
 ## Edge cases and errors
 
 - A session ends exactly 12 hours after the sign-in: at that moment it does not hold any more. Using it does not make it longer.
 - A user can have several sessions at once. Signing out ends only the one used.
-- A wrong password and an unknown email get the same answer, so that nobody learns which emails have an account.
+- A wrong password and an unknown email get the same answer.
+- Of several requests at once for the same new email, one creates the account and the others get 409.
 - An unknown field: 400.
 - Neither a password nor a token can be read from the database file.
 
 ## Assumptions
 
-- Anyone may create an account.
+- Anyone may create an account. Who tries an email there learns from the 409 whether it has one; hiding that would need a confirmed address.
 - The API is behind HTTPS, which is not the product's work.
 
 ## Acceptance criteria
@@ -69,7 +73,7 @@ People have an account and sign in, so that the product knows who is asking.
 - **Unit:** `registration`
 - **Check:** `test`
 - **Tests:** `test/acceptance/authentication/email-taken.test.ts`
-- **Example:** after `ada@example.com`, `ADA@example.com` gives 409 and `ada2@example.com` gives 201
+- **Example:** after `ada@example.com`, `ADA@example.com` gives 409 and `ada2@example.com` gives 201; ten requests at once for `bob@example.com` give one 201 and nine 409
 
 **Given** an account for `ada@example.com`
 
@@ -78,6 +82,8 @@ People have an account and sign in, so that the product knows who is asking.
 **Then** the answer is 409
 
 **And** another address is accepted
+
+**And** of ten requests at once for one new address, one is 201 and the others are 409
 
 ### `AC-04` The password cannot be read from the database
 
@@ -107,20 +113,20 @@ People have an account and sign in, so that the product knows who is asking.
 
 **Then** both answers are 201 with `expiresAt` 12 hours later
 
-**And** the two tokens differ, and no table holds either of them
+**And** the two tokens differ, have at least 43 characters, as 32 bytes need, and no table holds either of them, as text, base64 or hex
 
 ### `AC-06` A wrong password and an unknown email look the same
 
 - **Unit:** `login`
 - **Check:** `test`
 - **Tests:** `test/acceptance/authentication/sign-in-refused.test.ts`
-- **Example:** the right password with a space after it, and `bob@example.com`, both give 401 with the same body; no password gives 400
+- **Example:** the right password with a space after it, and `bob@example.com`, both give 401 with the same body, and so do the password `wrong` and the email `ada`; no password gives 400
 
 **Given** an account
 
-**When** a client signs in with a wrong password, and with an email that has no account
+**When** a client signs in with a wrong password, also a very short one, and with an email that has no account or is not one
 
-**Then** both answers are 401 with the same body
+**Then** all these answers are 401 with the same body
 
 ### `AC-07` The product knows who is signed in
 

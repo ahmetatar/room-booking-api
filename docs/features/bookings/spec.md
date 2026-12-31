@@ -7,7 +7,7 @@ A signed-in user books a room for a time, and can rely on having it alone.
 ## Scope
 
 - **In:** booking a room, seeing one's own bookings, cancelling one
-- **Out:** changing a booking, repeated bookings, inviting others, seeing whose booking is in the way, limits on how much one user books
+- **Out:** changing a booking, repeated bookings, inviting others, seeing when a room is taken or by whom, limits on how much one user books
 
 ## Contracts
 
@@ -16,26 +16,28 @@ A signed-in user books a room for a time, and can rely on having it alone.
 - `POST /bookings` with `roomId`, `startsAt` and `endsAt` → 201 with the booking.
 - `GET /bookings` → 200 with `{ "bookings": [ ... ] }`: the signed-in user's own that are not cancelled, past ones too, by `startsAt`, then by `id`.
 - `DELETE /bookings/:id` → 204 without a body; the booking is cancelled.
+- The id of a booking is never given again, also not after it was cancelled.
 - `startsAt` and `endsAt`: a date and time as `YYYY-MM-DDTHH:MM:SS`, optionally with parts of a second, followed by `Z` or an offset such as `+03:00`. Answers have them in UTC, in the form above.
 - Wrong input → 400, an unknown room → 404, a time that is taken → 409, each with `{ "error": "<text>" }`.
 
 ## Edge cases and errors
 
 - A booking is for whole minutes: seconds other than 0 give 400.
-- `endsAt` is later than `startsAt`, and `startsAt` is not before now. A booking may start at this very moment.
+- `endsAt` is later than `startsAt`, and `startsAt` is not before the minute that is running: at 09:00:30 a booking may start at 09:00, not at 08:59.
 - A booking is within the opening hours of `GET /settings` on one day, both as local times in the office's time zone on that date. It may start at `opensAt` and end at `closesAt`. When the office closes at `24:00`, it may end at midnight.
 - Summer time counts: 08:00 in Berlin is 07:00 UTC in January and 06:00 UTC in July.
 - Settings that change later leave the bookings that are there as they are.
 - Two bookings of one room are in each other's way when they have a moment in common. One may start when the other ends.
 - When requests for the same time come at once, one gets the room.
 - A booking that has started cannot be cancelled: 409. "Started" is from `startsAt` on.
-- A booking of someone else, a cancelled one and an unknown id: DELETE gives 404 for each, with the same body.
+- A booking of someone else, a cancelled one and an unknown id: DELETE gives 404 for each, with the same body. This goes before the 409: whose booking it is comes first, then whether it has started.
+- An id in a path is decimal digits only; anything else is a 404.
 - An unknown field: 400.
 
 ## Assumptions
 
 - A user may book several rooms for the same time, such as for two teams.
-- When several things are wrong with a request, any of their answers is right, but 401 goes before all others.
+- When several things are wrong with a request, any of their answers is right, with two exceptions: 401 goes before all others but those for a request that cannot be read (see `architecture.md`), and the order for DELETE above.
 
 ## Acceptance criteria
 
@@ -82,12 +84,14 @@ A signed-in user books a room for a time, and can rely on having it alone.
 
 **And** with closing at 24:00 one that ends at local midnight is 201, and one that ends a minute later 400
 
+**And** when the hours change, the bookings that are there stay
+
 ### `AC-04` Wrong input books nothing
 
 - **Unit:** `creation`
 - **Check:** `test`
 - **Tests:** `test/acceptance/bookings/wrong-booking.test.ts`
-- **Example:** an end at or before the start, a start a minute ago, seconds of 30, a time without an offset, a missing `roomId` and an unknown field each give 400; room 99 gives 404; a start right now is accepted
+- **Example:** an end at or before the start, a start before the running minute, seconds of 30, a time without an offset or without seconds, a missing `roomId` and an unknown field each give 400; room 99 gives 404; at 09:00:30 a start at 09:00 is accepted and one at 08:59 is not
 
 **Given** a signed-in user and a room
 
@@ -155,7 +159,7 @@ A signed-in user books a room for a time, and can rely on having it alone.
 - **Unit:** `cancellation`
 - **Check:** `test`
 - **Tests:** `test/acceptance/bookings/cancel.test.ts`
-- **Example:** after Ada cancels 10:00 to 11:00 her list is empty, and Bob can book it; cancelling it again gives 404
+- **Example:** after Ada cancels 10:00 to 11:00 her list is empty, and Bob can book it; cancelling it again gives 404, also after she has booked another time, which stays
 
 **Given** a user's booking
 
@@ -163,7 +167,7 @@ A signed-in user books a room for a time, and can rely on having it alone.
 
 **Then** the answer is 204, their list does not have it, and another user can book the same time
 
-**And** a second DELETE gives 404
+**And** a second DELETE gives 404, also when the user has made a new booking in between, and that one stays
 
 ### `AC-10` Nobody can cancel someone else's booking
 
@@ -183,10 +187,12 @@ A signed-in user books a room for a time, and can rely on having it alone.
 - **Unit:** `cancellation`
 - **Check:** `test`
 - **Tests:** `test/acceptance/bookings/started.test.ts`
-- **Example:** one from 10:00 can be cancelled at 09:59:59.999; another from 10:00 gives 409 at 10:00:00.000 and stays in the list
+- **Example:** one from 10:00 can be cancelled at 09:59:59.999; another from 10:00 gives 409 at 10:00:00.000 and stays in the list; Bob gets 404 for it then, as before
 
 **Given** two bookings of a user that start at 10:00, in two rooms
 
 **When** the user cancels one a millisecond before 10:00 and the other at 10:00
 
 **Then** the first answer is 204 and the second 409, and the second booking is still in the list
+
+**And** another user gets 404 for it, not 409

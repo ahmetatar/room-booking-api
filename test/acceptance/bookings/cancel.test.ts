@@ -18,7 +18,10 @@ test('cancelling frees the time', async (t) => {
   const cancel = () => app.send('DELETE', `/bookings/${id}`, undefined, ada.headers);
   assert.equal(assertStatus(await cancel(), 204), null);
   assert.deepEqual(await bookingsOf(app, ada), [kept]);
-  assertStatus(await book(app, bob, room.id, ...time), 201);
   assertError(await cancel(), 404);
+  const next = assertStatus(await book(app, ada, room.id, '2027-01-06T10:00:00Z', '2027-01-06T11:00:00Z'), 201);
+  assertError(await cancel(), 404, 'the old id, after a new booking');
+  assert.deepEqual(await bookingsOf(app, ada), [kept, next]);
+  assertStatus(await book(app, bob, room.id, ...time), 201);
   assert.equal((await bookingsOf(app, bob)).length, 1);
 });

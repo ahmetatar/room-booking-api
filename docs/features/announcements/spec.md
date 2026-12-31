@@ -7,7 +7,7 @@ The office tells everyone what they should know, such as a floor that is closed,
 ## Scope
 
 - **In:** publishing an announcement, listing the current ones, an end after which one is not shown
-- **Out:** changing or removing an announcement, publishing one for later, who wrote it, telling anyone by email
+- **Out:** changing or removing an announcement, publishing one for later, who wrote it, roles: who may publish, telling anyone by email
 
 ## Contracts
 
@@ -27,7 +27,7 @@ The office tells everyone what they should know, such as a floor that is closed,
 
 ## Assumptions
 
-- Whoever can reach the API may publish: accounts are built at the same time as this, so it cannot depend on them.
+- Whoever can reach the API may publish, also once there are accounts: they are built at the same time as this, and the product has no administrators.
 - Expired announcements stay in the database; nothing shows them.
 
 ## Acceptance criteria
@@ -95,7 +95,7 @@ The office tells everyone what they should know, such as a floor that is closed,
 - **Unit:** `expiry`
 - **Check:** `test`
 - **Tests:** `test/acceptance/announcements/wrong-end.test.ts`
-- **Example:** at 07:00 UTC, `07:00Z`, `09:30+03:00`, `2027-01-05`, `2027-02-30T10:00:00Z`, a time without an offset, and a number each give 400
+- **Example:** at 07:00 UTC, `07:00Z`, `09:30+03:00`, `2027-01-05`, `2027-02-30T10:00:00Z`, a time without an offset or without seconds, and a number each give 400
 
 **Given** it is 07:00 UTC
 

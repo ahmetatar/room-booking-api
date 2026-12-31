@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { startApp } from '../../helpers/app.ts';
-import { book } from '../../helpers/bookings.ts';
+import { book, bookingsOf } from '../../helpers/bookings.ts';
 import { clockAt } from '../../helpers/clock.ts';
 import { assertError, assertStatus } from '../../helpers/expect.ts';
 import { addRoom } from '../../helpers/rooms.ts';
@@ -11,13 +12,16 @@ test('a booking is within the opening hours, in the time zone of the office', as
   t.after(() => app.stop());
   const ada = await newUser(app, 'Ada');
   let rooms = 0;
+  let booked = 0;
   // each in a room of its own, so that none is in the way of another
   const tryAll = async (cases: [number, string, string][]) => {
     for (const [status, from, to] of cases) {
       const room = await addRoom(app, `Room ${rooms += 1}`);
       const answer = await book(app, ada, room.id, from, to);
-      if (status === 201) assertStatus(answer, 201, `${from} to ${to}`);
-      else assertError(answer, status, `${from} to ${to}`);
+      if (status === 201) {
+        assertStatus(answer, 201, `${from} to ${to}`);
+        booked += 1;
+      } else assertError(answer, status, `${from} to ${to}`);
     }
   };
   const settings = async (change: object) => assertStatus(await app.send('PATCH', '/settings', change), 200);
@@ -45,4 +49,6 @@ test('a booking is within the opening hours, in the time zone of the office', as
     [201, '2027-01-05T23:00:00Z', '2027-01-06T23:00:00Z'], // the whole of 6 January
     [400, '2027-01-05T22:59:00Z', '2027-01-06T01:00:00Z'],
   ]);
+  await settings({ opensAt: '12:00', closesAt: '13:00', timeZone: 'Asia/Tokyo' });
+  assert.equal((await bookingsOf(app, ada)).length, booked, 'a later change of the hours leaves the bookings');
 });

@@ -9,5 +9,5 @@ test('an unknown room is a 404', async (t) => {
   t.after(() => app.stop());
   const { id } = await addRoom(app, 'Fuji');
   assert.equal(assertStatus(await app.send('GET', `/rooms/${id}`), 200).name, 'Fuji');
-  for (const other of [id + 1, 'abc', `${id}.5`, `${id}x`, -1]) assertError(await app.send('GET', `/rooms/${other}`), 404, String(other));
+  for (const other of [id + 1, 'abc', `${id}.5`, `${id}x`, `${id}e0`, `0x${id}`, `%20${id}`, -1]) assertError(await app.send('GET', `/rooms/${other}`), 404, String(other));
 });

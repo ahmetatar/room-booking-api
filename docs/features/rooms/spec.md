@@ -7,7 +7,7 @@ The office keeps a list of its meeting rooms, which people look through and late
 ## Scope
 
 - **In:** adding a room, reading one room, listing all rooms
-- **Out:** changing or removing a room, filters and other orders of the list, who may add a room
+- **Out:** changing or removing a room, filters and other orders of the list, roles: who may add a room
 
 ## Contracts
 
@@ -24,12 +24,13 @@ The office keeps a list of its meeting rooms, which people look through and late
 
 - Two names are the same when they are equal in lower case, as JavaScript's `toLowerCase()` gives it. This holds for every alphabet: `Öykü` and `ÖYKÜ` are the same name.
 - "By name" compares the names in lower case with JavaScript's `<`.
-- An id that is not a whole number: 404, as for an unknown one.
+- An id in a path is decimal digits only. Anything else, such as `1e0`, `0x1` or `1.5`, is a 404, as for an unknown one.
+- Query parameters of `GET /rooms` are ignored.
 - An unknown field, or an unknown word in `equipment`: 400.
 
 ## Assumptions
 
-- Whoever can reach the API may add a room: accounts are not there yet, and the product has no administrators.
+- Whoever can reach the API may add a room, also once there are accounts: the product has no administrators.
 - The list has no pages: an office has some dozens of rooms.
 
 ## Acceptance criteria
@@ -82,7 +83,7 @@ The office keeps a list of its meeting rooms, which people look through and late
 - **Unit:** `registration`
 - **Check:** `test`
 - **Tests:** `test/acceptance/rooms/unknown-room.test.ts`
-- **Example:** with only room 1 there, `/rooms/1` gives 200; `/rooms/2`, `/rooms/abc` and `/rooms/1.5` give 404
+- **Example:** with only room 1 there, `/rooms/1` gives 200; `/rooms/2`, `/rooms/abc`, `/rooms/1.5`, `/rooms/1e0`, `/rooms/0x1` and `/rooms/%201` give 404
 
 **Given** one room
 

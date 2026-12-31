@@ -12,4 +12,6 @@ test('an email has one account', async (t) => {
   assertError(await create('ada@example.com'), 409);
   assertError(await create(' ADA@example.com'), 409);
   assert.equal(assertStatus(await create('ada2@example.com'), 201).email, 'ada2@example.com');
+  const atOnce = await Promise.all(Array.from({ length: 10 }, () => create('bob@example.com')));
+  assert.deepEqual(atOnce.map((a) => a.status).sort(), [201, ...Array.from({ length: 9 }, () => 409)]);
 });

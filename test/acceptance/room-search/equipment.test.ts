@@ -12,6 +12,6 @@ test('only rooms with all the equipment are listed', async (t) => {
   await addRoom(app, 'Studio', 8, ['phone', 'screen', 'video']);
   assert.deepEqual(await roomNames(app, '?equipment=screen,phone'), ['Studio']);
   assert.deepEqual(await roomNames(app, '?equipment=phone,screen'), ['Studio']);
-  assert.deepEqual(await roomNames(app, '?equipment=screen'), ['Show', 'Studio']);
+  for (const query of ['?equipment=screen', '?equipment=screen,screen']) assert.deepEqual(await roomNames(app, query), ['Show', 'Studio']);
   assert.deepEqual(await roomNames(app, '?equipment=video,whiteboard'), []);
 });

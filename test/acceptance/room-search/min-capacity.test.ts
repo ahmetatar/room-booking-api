@@ -10,5 +10,6 @@ test('only rooms that are large enough are listed', async (t) => {
   assert.deepEqual(await roomNames(app, '?minCapacity=8'), ['Large', 'Middle']);
   assert.deepEqual(await roomNames(app, '?minCapacity=9'), ['Large']);
   assert.deepEqual(await roomNames(app, '?minCapacity=501'), []);
+  assert.deepEqual(await roomNames(app, '?minCapacity=99999999999999999999'), []);
   assert.deepEqual(await roomNames(app, '?minCapacity=1'), ['Large', 'Middle', 'Small']);
 });

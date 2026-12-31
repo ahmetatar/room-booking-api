@@ -7,7 +7,7 @@ The office says once when it is open and where it is, and the rest of the produc
 ## Scope
 
 - **In:** reading and changing the opening hours and the time zone of the whole office
-- **Out:** hours of a single room or weekday, holidays, who may change the settings
+- **Out:** hours of a single room or weekday, holidays, roles: who may change the settings
 
 ## Contracts
 
@@ -28,7 +28,8 @@ The office says once when it is open and where it is, and the rest of the produc
 ## Assumptions
 
 - The office is open the same hours every day, and never past midnight.
-- Whoever can reach the API may change the settings: accounts are not there yet, and the product has no administrators.
+- Whoever can reach the API may change the settings, also once there are accounts: the product has no administrators.
+- The names of time zones are those the runtime lists. For some places that is only the older one: `Asia/Calcutta`, not `Asia/Kolkata`.
 
 ## Acceptance criteria
 

@@ -13,6 +13,12 @@ test('a wrong password and an unknown email look the same', async (t) => {
   assertError(wrong, 401);
   assertError(unknown, 401);
   assert.deepEqual(unknown.body, wrong.body);
+  for (const [email, password] of [['ada@example.com', 'wrong'], ['ada@example.com', ''], ['ada', PASSWORD]]) {
+    const answer = await app.send('POST', '/sessions', { email, password });
+    assertError(answer, 401, `${email} ${password}`);
+    assert.deepEqual(answer.body, wrong.body);
+  }
+  assertError(await app.send('POST', '/sessions', { email: 'ada@example.com', password: 5 }), 400);
   assertError(await app.send('POST', '/sessions', { email: 'ada@example.com' }), 400);
   assertError(await app.send('POST', '/sessions', { email: 'ada@example.com', password: PASSWORD, remember: true }), 400);
 });

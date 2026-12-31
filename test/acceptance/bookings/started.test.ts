@@ -11,7 +11,7 @@ test('a booking that has started stays', async (t) => {
   const clock = clockAt('2027-01-04T07:00:00.000Z');
   const app = await startApp({ now: clock.now });
   t.after(() => app.stop());
-  const ada = await newUser(app, 'Ada');
+  const [ada, bob] = [await newUser(app, 'Ada'), await newUser(app, 'Bob')];
   const [room, other] = [await addRoom(app, 'Fuji'), await addRoom(app, 'Ararat')];
   const time = ['2027-01-04T10:00:00Z', '2027-01-04T11:00:00Z'] as const;
   const first = assertStatus(await book(app, ada, room.id, ...time), 201);
@@ -22,6 +22,7 @@ test('a booking that has started stays', async (t) => {
   for (const time of ['2027-01-04T10:00:00.000Z', '2027-01-04T12:00:00.000Z']) {
     clock.set(time);
     assertError(await cancel(second.id), 409, time);
+    assertError(await app.send('DELETE', `/bookings/${second.id}`, undefined, bob.headers), 404, `${time}, someone else`);
   }
   assert.deepEqual(await bookingsOf(app, ada), [second]);
 });
