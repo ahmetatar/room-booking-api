@@ -1,0 +1,39 @@
+import type { DatabaseSync } from 'node:sqlite';
+
+export const EQUIPMENT = ['phone', 'screen', 'video', 'whiteboard'] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+export interface NewRoom {
+  name: string;
+  capacity: number;
+  equipment: Equipment[];
+}
+
+export interface Room extends NewRoom {
+  id: number;
+}
+
+/** The name is read as bytes, because node:sqlite can cut a text short at a U+0000 in it. */
+const COLUMNS = 'id, CAST(name AS BLOB) AS name, capacity, equipment';
+
+function toRoom(row: Record<string, unknown>): Room {
+  return {
+    id: row.id as number,
+    name: Buffer.from(row.name as Uint8Array).toString(),
+    capacity: row.capacity as number,
+    equipment: JSON.parse(row.equipment as string) as Equipment[],
+  };
+}
+
+/** Adds the room, or gives undefined when its name is taken. The database decides that, also for requests at the same time. */
+export function addRoom(db: DatabaseSync, { name, capacity, equipment }: NewRoom): Room | undefined {
+  const row = db
+    .prepare(`INSERT INTO rooms (name, name_key, capacity, equipment) VALUES (?, ?, ?, ?) ON CONFLICT (name_key) DO NOTHING RETURNING ${COLUMNS}`)
+    .get(name, name.toLowerCase(), capacity, JSON.stringify([...new Set(equipment)].sort()));
+  return row && toRoom(row);
+}
+
+export function findRoom(db: DatabaseSync, id: number): Room | undefined {
+  const row = db.prepare(`SELECT ${COLUMNS} FROM rooms WHERE id = ?`).get(id);
+  return row && toRoom(row);
+}
