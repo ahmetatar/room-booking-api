@@ -1,0 +1,56 @@
+{
+  "kind": "verdicts",
+  "commit": "23942c193696e1efde9ef11d597f27ece151fab8",
+  "lock": "792322c8ea1668f010516fb72a44a6ea5d8eab84549e16e4f809547bbd898a5b",
+  "units": [
+    "filtering",
+    "sorting"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "With rooms for 4, 8, 8 and 12, minCapacity=8 and 008 gave ararat, Fuji, Zugspitze by name and 200. Random queries with limits 1 to 501 and a number of 400 digits matched an independent model, also after a restart.",
+      "reach": "GET /rooms now goes through the changed roomQuery and listRooms, which also reorders the result.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "equipment=screen,phone gave only ararat (phone, screen, video). Random lists of 1 to 4 things, repeated and in any order, over 64 rooms matched an independent model.",
+      "reach": "The equipment filter is parsed by the changed roomQuery and passed on through the changed route and listRooms.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "1600 random combinations of minCapacity, equipment and sort, 40 at a time over 64 rooms and across a restart, each gave exactly the expected rooms once and in order.",
+      "reach": "Both filters now come from the rest of the destructured query, and the default order from the new sort branch of listRooms.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "000, -1, +8, 1e1, 2.0, a trailing newline, an Arabic digit, a parameter without a value or there twice, Screen, ',screen' and 'screen,,phone' each gave 400 with an error text, and so did a wrong filter next to a valid sort.",
+      "reach": "The schema that refuses wrong filters was changed to include sort.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "All four values gave the specified order for Fuji, ararat, Everest and Zugspitze, with ararat before Fuji for both capacity orders. The orders also held over 64 rooms with many equal capacities, mixed case, accents and an emoji, and after a restart.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "minCapacity=8&sort=-capacity gave Zugspitze, ararat, Fuji, and sort with equipment or both filters, in either parameter order, was right too. NAME, --name, +name, 'name,capacity', a trailing space, an empty value, sort twice and a wrong sort with an otherwise empty result each gave 400 with an error text.",
+      "commit": "23942c193696e1efde9ef11d597f27ece151fab8"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "sort[]=name is ignored as another parameter and answers 200 in the default order; the spec's 'Other parameters are ignored' allows this."
+  ],
+  "at": "2026-12-31T21:35:58.790Z"
+}

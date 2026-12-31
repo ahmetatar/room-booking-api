@@ -1,0 +1,39 @@
+{
+  "kind": "verdicts",
+  "commit": "9c1ee8cbcece5dc68482c835dcda63d1b18bacd6",
+  "lock": "792322c8ea1668f010516fb72a44a6ea5d8eab84549e16e4f809547bbd898a5b",
+  "units": [
+    "filtering"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Over rooms for 1 to 500 people, minCapacity=8, 008, 500, 501, 5000 digits and 400 zeros before an 8 each gave 200 with exactly the right rooms, by name. After 1000 and 3000 other parameters, which failed last time, the filter now holds too.",
+      "commit": "9c1ee8cbcece5dc68482c835dcda63d1b18bacd6"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Two and four things in different orders, repeats and an encoded comma gave exactly the rooms that have them all. After 1000 other parameters equipment=screen now leaves out the room without a screen.",
+      "commit": "9c1ee8cbcece5dc68482c835dcda63d1b18bacd6"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "600 random requests sent at once over 156 rooms, after a restart, all matched an independent calculation from the unfiltered list, order included. Both filters also held together after 1000 and 7500 other parameters.",
+      "commit": "9c1ee8cbcece5dc68482c835dcda63d1b18bacd6"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "31 wrong queries (signs, spaces, newline, 1e1, 000, non-ASCII digits, empty items, wrong case, repeats) each gave 400 with an error text. After 1000 others, minCapacity=0 and equipment=sofa now give 400, as does a parameter repeated around them.",
+      "commit": "9c1ee8cbcece5dc68482c835dcda63d1b18bacd6"
+    }
+  ],
+  "faults": [],
+  "notes": [
+    "An error for a repeated parameter reads 'Invalid input: expected string, received array', which says little to a client; the spec leaves the text open."
+  ],
+  "at": "2026-12-31T21:34:22.316Z"
+}
