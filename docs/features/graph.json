@@ -20,7 +20,7 @@
       "kind": "shared",
       "priority": 1,
       "spec": "docs/features/settings/spec.md",
-      "merge_policy": "manual",
+      "merge_policy": "auto",
       "areas": ["configuration"],
       "units": ["opening-hours", "time-zone"]
     },
@@ -28,7 +28,7 @@
       "kind": "shared",
       "priority": 2,
       "spec": "docs/features/rooms/spec.md",
-      "merge_policy": "manual",
+      "merge_policy": "auto",
       "areas": ["rooms"],
       "units": ["registration", "listing"]
     },
@@ -52,7 +52,7 @@
       "kind": "feature",
       "priority": 3,
       "spec": "docs/features/announcements/spec.md",
-      "merge_policy": "manual",
+      "merge_policy": "auto",
       "areas": ["announcements"],
       "units": ["publishing", "expiry"]
     },
