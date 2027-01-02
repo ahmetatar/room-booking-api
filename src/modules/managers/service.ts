@@ -18,3 +18,13 @@ export function appointManager(db: DatabaseSync, email: string): User | 'no acco
   const { changes } = db.prepare('INSERT INTO managers (user_id) VALUES (?) ON CONFLICT (user_id) DO NOTHING').run(user.id);
   return changes ? user : 'manager already';
 }
+
+/**
+ * Makes the user no manager, unless they are the only one. One statement counts and removes, so that of removals at the
+ * same time one manager remains.
+ */
+export function removeManager(db: DatabaseSync, userId: number): 'removed' | 'no manager' | 'the only one' {
+  const { changes } = db.prepare('DELETE FROM managers WHERE user_id = ? AND (SELECT count(*) FROM managers) > 1').run(userId);
+  if (changes) return 'removed';
+  return isManager(db, userId) ? 'the only one' : 'no manager';
+}

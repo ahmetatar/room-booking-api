@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openDatabase } from '../../src/db/database.ts';
 import { addUser } from '../../src/modules/authentication/service.ts';
-import { isManager, listManagers } from '../../src/modules/managers/service.ts';
+import { appointManager, isManager, listManagers, removeManager } from '../../src/modules/managers/service.ts';
 import { startApp } from '../helpers/app.ts';
 import { databaseFile } from '../helpers/database.ts';
 import { assertError } from '../helpers/expect.ts';
@@ -42,4 +42,18 @@ test('an email that only begins like an account has none', async (t) => {
   await app.send('POST', '/users', account('bob'));
   const ada = { headers: await signIn(app, 'ada@example.com') };
   for (const email of ['bob@example.com\u0000x', 'bob@example.com\ud800']) assertError(await appoint(app, ada, email), 404, JSON.stringify(email));
+});
+
+test('of two connections to one database, the second cannot remove the manager who is left', async (t) => {
+  const path = databaseFile(t);
+  const [first, second] = [openDatabase(path), openDatabase(path)];
+  const ada = (await addUser(first, account('ada')))!;
+  const bob = (await addUser(first, account('bob')))!;
+  appointManager(first, bob.email);
+  assert.equal(removeManager(first, ada.id), 'removed');
+  assert.equal(removeManager(second, bob.id), 'the only one');
+  assert.equal(removeManager(second, ada.id), 'no manager');
+  assert.deepEqual(listManagers(second), [bob]);
+  first.close();
+  second.close();
 });
