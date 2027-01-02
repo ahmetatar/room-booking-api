@@ -1,0 +1,109 @@
+{
+  "kind": "tests",
+  "commit": "35f069e645012905c3716a7e5db3a0946318a051",
+  "lock": "454cbca428f7335e11fa6fe4b7268f20eb8bdad9dd56a756f10fbdd491393f49",
+  "units": [
+    "first-manager",
+    "appointing"
+  ],
+  "gates": [
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm run lint",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "npm test",
+      "code": 0,
+      "output": ""
+    }
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/first-account.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/accounts-before.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/first-at-once.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/appoint.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/only-managers.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/wrong-appointment.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/remove.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "runs": [
+        {
+          "command": "node test/run-ac.ts test/acceptance/office-managers/last-manager.test.ts",
+          "code": 0,
+          "output": ""
+        }
+      ]
+    }
+  ],
+  "at": "2027-01-02T11:09:35.948Z"
+}

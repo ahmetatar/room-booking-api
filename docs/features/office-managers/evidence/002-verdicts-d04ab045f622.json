@@ -1,0 +1,31 @@
+{
+  "kind": "verdicts",
+  "commit": "d04ab045f62266ff48058fe81742666840d2b296",
+  "lock": "454cbca428f7335e11fa6fe4b7268f20eb8bdad9dd56a756f10fbdd491393f49",
+  "units": [
+    "first-manager"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "After a refused sign-up, the first account got 200 with exactly its id, kept email and name; the second and later ones got 403, and no, garbage, ended and expired sessions got 401. The list, 403 and no-session 401 were the same after a SIGKILL and restart, and an account made after it got 403.",
+      "commit": "d04ab045f62266ff48058fe81742666840d2b296"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "On databases made by the previous commit with ids 9, 4, 30 (in that order of creation) and with the single id 5, only the lowest id got 200 and the others and new sign-ups got 403, also after a second restart. An old database without accounts made its first new account the manager.",
+      "commit": "d04ab045f62266ff48058fe81742666840d2b296"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Twenty sign-ups at once, each sent twice, three times on one process and three times on two processes sharing a new database: always 20 accounts and 20 409s, exactly one 200 with only themselves and nineteen 403s.",
+      "commit": "d04ab045f62266ff48058fe81742666840d2b296"
+    }
+  ],
+  "faults": [],
+  "blockers": [],
+  "at": "2027-01-02T11:08:12.766Z"
+}
