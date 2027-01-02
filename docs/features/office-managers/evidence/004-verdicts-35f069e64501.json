@@ -1,0 +1,65 @@
+{
+  "kind": "verdicts",
+  "commit": "35f069e645012905c3716a7e5db3a0946318a051",
+  "lock": "454cbca428f7335e11fa6fe4b7268f20eb8bdad9dd56a756f10fbdd491393f49",
+  "units": [
+    "first-manager",
+    "appointing"
+  ],
+  "acs": [
+    {
+      "id": "AC-01",
+      "verdict": "pass",
+      "reason": "Of four users created in turn only the first got 200 with exactly their own account; the second got 403 and no session or a garbage token 401. A later sign-up after a restart got 403.",
+      "reach": "GET /managers sits in the router file the diff changes, next to the new routes, and the managers table now has other writers.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-02",
+      "verdict": "pass",
+      "reason": "Databases made by the code from before the feature, with ids 12 and 5 and then 2 and 1 (the lowest id second), gave only the lowest id as manager; Cem, signing up afterwards, got 403.",
+      "reach": "The list is read through the changed router file and the changed managers service.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-03",
+      "verdict": "pass",
+      "reason": "Twelve sign-ups at once over two processes on one new file, four times: twelve 201, then one 200 listing only that user and eleven 403.",
+      "reach": "The one manager is seen through GET /managers in the changed router file.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-04",
+      "verdict": "pass",
+      "reason": "The manager appointed xi, and xi appointed yan as ' Yan@Example.com ' with a no-break space: 201 with the account each time; all three sessions from before listed the three by id after a restart. Six equal appointments at once gave one 201 and five 409.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-05",
+      "verdict": "pass",
+      "reason": "A non-manager got 403, and no session or a garbage token 401, for appointing and removing with right input, no body, an array and id abc; only unreadable requests got 400, as the spec excepts. The managers were unchanged.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-06",
+      "verdict": "pass",
+      "reason": "Empty, near-miss, NUL, SQL-like and 90000-character emails gave 404, the manager's own in capitals with spaces 409, and null, array, object, boolean, missing, no body, wrong-case key and extra fields 400, all with an error text; the managers were unchanged.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-07",
+      "verdict": "pass",
+      "reason": "Removing the first account gave 204; it then got 403 for managers and 200 for /me, also after a restart and a new sign-up, and could be appointed again with 201. Non-managers and ids such as 0, -1, 1.0, 1e0, ' 1', an Arabic digit, 2^53+1 and 400 digits gave 404.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    },
+    {
+      "id": "AC-08",
+      "verdict": "pass",
+      "reason": "The only manager got 409 for removing themselves and stayed. Over two processes on one file, four managers removing themselves at once gave three 204 and one 409 with one left, 30 of 30 times; 30 rounds of removing each other never left none.",
+      "commit": "35f069e645012905c3716a7e5db3a0946318a051"
+    }
+  ],
+  "faults": [],
+  "blockers": [],
+  "at": "2027-01-02T11:10:42.004Z"
+}
