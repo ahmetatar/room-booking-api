@@ -13,6 +13,12 @@
       "title": "Booking a room",
       "order": 2,
       "features": ["bookings"]
+    },
+    {
+      "id": "planning",
+      "title": "Planning around the office",
+      "order": 3,
+      "features": ["office-managers", "closed-days"]
     }
   ],
   "nodes": {
@@ -63,6 +69,23 @@
       "merge_policy": "manual",
       "areas": ["bookings"],
       "units": ["creation", "conflicts", "cancellation"]
+    },
+    "office-managers": {
+      "kind": "shared",
+      "priority": 1,
+      "spec": "docs/features/office-managers/spec.md",
+      "merge_policy": "manual",
+      "areas": ["identity"],
+      "units": ["first-manager", "appointing"]
+    },
+    "closed-days": {
+      "kind": "shared",
+      "depends_on": ["office-managers"],
+      "priority": 2,
+      "spec": "docs/features/closed-days/spec.md",
+      "merge_policy": "manual",
+      "areas": ["closed-days", "bookings"],
+      "units": ["calendar", "no-bookings"]
     }
   }
 }
