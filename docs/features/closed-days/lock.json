@@ -1,0 +1,15 @@
+{
+  "feature": "closed-days",
+  "lockedAt": "2027-01-02T10:57:24.131Z",
+  "files": {
+    "docs/features/closed-days/spec.md": "a56243956eec04bd78e579a1408694f6d4ac326af50b3c7bf43be45af749a49c",
+    "test/acceptance/closed-days/close.test.ts": "993f120c5ef422157405e0a46af97e4b27d426d2c96fa235e584290be817da70",
+    "test/acceptance/closed-days/only-managers.test.ts": "05359e9d42809ed7b8d65eba87e3425afe55e39ba718c5483fee80f3d7660907",
+    "test/acceptance/closed-days/wrong-day.test.ts": "181a717cd52f33d1e82d95723e617029268bc3093a71a4ae30ea7e5d1b5d38f2",
+    "test/acceptance/closed-days/open-again.test.ts": "784dfac327ae3d6086a11e5e36aa4b5de895d9aadc4a3bb11d3d4e30dd5ab92e",
+    "test/acceptance/closed-days/no-bookings.test.ts": "213973e1e43fed100ee07f8ddd2bcb996ec53647b7030c767ae40e7c70a17d32",
+    "test/acceptance/closed-days/local-day.test.ts": "19a44463474c1548c495a0792d4cd8cecff498c7ed6269dfd4fadd911acf7b7a",
+    "test/acceptance/closed-days/bookings-stay.test.ts": "bc8e702b32ada8544fdbcc39a9d02d7b637cf2514e083de9f2e58aede33678ad"
+  },
+  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
+}

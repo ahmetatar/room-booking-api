@@ -1,0 +1,16 @@
+{
+  "feature": "office-managers",
+  "lockedAt": "2027-01-02T10:57:23.995Z",
+  "files": {
+    "docs/features/office-managers/spec.md": "41363aa2de9da65caf56df9364f2e80475621ad863c8709310a70f92172b8640",
+    "test/acceptance/office-managers/first-account.test.ts": "8adf653baa1a688b2e377c20eccd48358a6ba8d48f7c4fdfb5b73e585417f472",
+    "test/acceptance/office-managers/accounts-before.test.ts": "c6a3293b2c7ec88b30ed5acaaeaba5d83ab13b0b3203e807b829fae2345f2de6",
+    "test/acceptance/office-managers/first-at-once.test.ts": "46b34157189f493c02ce7f0910fb11aa3f90a4a8ec0b907c30b48dd31260fa1e",
+    "test/acceptance/office-managers/appoint.test.ts": "44f57f4c5acaf25791ff101af7993fbc5303f3aac4360c676e25848772cf7cc3",
+    "test/acceptance/office-managers/only-managers.test.ts": "1c3ca5f2e193249dba2f1b6a231f0fa8de74f5d370adc241bb2842dc5474c10a",
+    "test/acceptance/office-managers/wrong-appointment.test.ts": "54e40314046d371973935beb61c6012ae4110546583cde89aed1d091531bf31b",
+    "test/acceptance/office-managers/remove.test.ts": "ec84d7d310f36606347ba7fab1bf5936cd2dc9f75c05d0c6c9ca3b5e9368d6ab",
+    "test/acceptance/office-managers/last-manager.test.ts": "b12277988d1a2f4917297cca6c81106e86d44024e21a48352d74eb55272db457"
+  },
+  "gates": "7f0c7a0b9f82ec427f629250c61bfb82697ce31353b6baaa01673c247359b928"
+}
