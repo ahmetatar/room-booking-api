@@ -17,9 +17,9 @@ export interface User {
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
 /** The name is read as bytes, because node:sqlite can cut a text short at a U+0000 in it. */
-const COLUMNS = 'id, email, CAST(name AS BLOB) AS name';
+export const COLUMNS = 'id, email, CAST(name AS BLOB) AS name';
 
-function toUser(row: Record<string, unknown>): User {
+export function toUser(row: Record<string, unknown>): User {
   return { id: row.id as number, email: row.email as string, name: Buffer.from(row.name as Uint8Array).toString() };
 }
 
